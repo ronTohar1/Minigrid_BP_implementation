@@ -1,7 +1,4 @@
-ROWS = 3
-COLS = 3
 MAX_STEPS = 200
-
 
 ACTIONS_INDICES = {
         0: 'Turn Left',

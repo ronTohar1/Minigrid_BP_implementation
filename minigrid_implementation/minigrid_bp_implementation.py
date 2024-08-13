@@ -4,6 +4,10 @@ import numpy as np
 from utilities import *
 from minigrid_events import *
 from component_bthreads import *
+from component_bthreads.key_bthreads import *
+from component_bthreads.door_bthreads import *
+from component_bthreads.map_bthreads import *
+from component_bthreads.agent_bthreads import *
 
 # b-thread for the agent, requesting actions based on the current location
 @bp.thread
@@ -106,6 +110,7 @@ def scenario_4():
     yield bp.sync(request=Move(0,2))
 
 
+
 # function to initialize the b-program with the defined b-threads
 def init_bprogram():
     walls_extra_locations = [(0, 1), (1,1)]
@@ -146,6 +151,7 @@ def init_bprogram():
                 scenario_4(),
 
     ]
+
 
     return bp.BProgram(bthreads=
                        [start(0,0), ] +
