@@ -1,9 +1,11 @@
 from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
-from minigrid_environment.environment_initilization import create_minigrid_environment
+from minigrid_implementation.environment_initilization import create_minigrid_env
 from stable_baselines3 import DQN
 
 from stable_baselines3.common.env_util import make_vec_env
 import argparse
+
+import tyro
 
 
 def train():
@@ -30,12 +32,13 @@ def train():
                  
     verbose=0
     num_cpus = 6
-
+    env = make_vec_env(create, n_envs=num_cpus, seed=50)
+    
     def create():
-        return create_minigrid_environment(env_name=env_name)
+        return create_minigrid_env(env_name=env_name)
     
     # env = make_vec_env(create, n_envs=num_cpus, seed=50)
-    env = create_minigrid_environment(env_name)
+    env = create_minigrid_env(env_name)
 
     policy_kwargs = dict(
         features_extractor_class=MinigridFeaturesExtractor,

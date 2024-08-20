@@ -38,3 +38,6 @@ class Pickup(bp.BEvent):
 class Drop(bp.BEvent):
     def __init__(self, i, j):
         super().__init__("Drop", {"i": i, "j": j})
+
+class ExternalEvent(bp.BEvent):
+    pass
