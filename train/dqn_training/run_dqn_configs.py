@@ -23,7 +23,7 @@ def run_config(args:DQNConfiguration, slow=False, num_runs=1):
             os.system('sbatch --qos=achiya --partition=rtx2080 ' + 'train.sh ' + run_string)
         else:
             r = subprocess.run(['sbatch','train.sh', run_string])
-    print(run_string)
+    # print(run_string)
     print("Slow:\n" if slow else "Fast:\n")
 
 
@@ -38,7 +38,7 @@ def main():
     num_runs = args.num_runs
 
     for dqn_config in dqn_configurations:
-        print(dqn_config)
+        print("Starting to run config\n", dqn_config)
         run_config(dqn_config, slow, num_runs)
 
 

@@ -1,0 +1,45 @@
+{
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.9",
+    "heartbeatAt": "2024-08-22T19:01:49.108355",
+    "startedAt": "2024-08-22T19:01:45.210750",
+    "docker": null,
+    "cuda": null,
+    "args": [],
+    "state": "running",
+    "program": "c:\\Users\\Ron Tohar\\Desktop\\Teza\\BPMiniGrid\\Minigrid_BP_implementation\\train\\dqn_training\\train_dqn.py",
+    "codePathLocal": "train\\dqn_training\\train_dqn.py",
+    "codePath": "train\\dqn_training\\train_dqn.py",
+    "git": {
+        "remote": "https://github.com/ronTohar1/Minigrid_BP_implementation.git",
+        "commit": "d2f0945767c4bd5bacfdb09dc5410d484646df3a"
+    },
+    "email": "rontoh@post.bgu.ac.il",
+    "root": "C:/Users/Ron Tohar/Desktop/Teza/BPMiniGrid/Minigrid_BP_implementation",
+    "host": "DESKTOP-QE3TN22",
+    "username": "Ron Tohar",
+    "executable": "C:\\Users\\Ron Tohar\\Desktop\\Teza\\BPMiniGrid\\BPMiniGrid\\.venv\\Scripts\\python.exe",
+    "cpu_count": 2,
+    "cpu_count_logical": 4,
+    "cpu_freq": {
+        "current": 2611.0,
+        "min": 0.0,
+        "max": 2712.0
+    },
+    "cpu_freq_per_core": [
+        {
+            "current": 2611.0,
+            "min": 0.0,
+            "max": 2712.0
+        }
+    ],
+    "disk": {
+        "/": {
+            "total": 237.14745712280273,
+            "used": 192.5079116821289
+        }
+    },
+    "memory": {
+        "total": 7.918952941894531
+    }
+}

@@ -1,10 +1,7 @@
 from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
 from minigrid_implementation.environment_initilization import create_minigrid_env
 from stable_baselines3 import DQN
-
 from stable_baselines3.common.env_util import make_vec_env
-import argparse
-
 import tyro
 from train.configurations.dqn_configuration import DQNConfiguration
 from wandb.integration.sb3 import WandbCallback
@@ -13,8 +10,8 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecVideoRecorder
 from dataclasses import asdict
 
 def train():
-
-    wandb.require("core")
+    print("train function initiated")
+    # wandb.require("core")
     args = tyro.cli(DQNConfiguration)
     net_arch = eval(args.network_architecture)
     
@@ -27,7 +24,7 @@ def train():
     config = asdict(args)
 
     run = wandb.init(
-        project="sb3123",
+        project=args.exp_name,
         config=config,
         sync_tensorboard=True,  # auto-upload sb3's tensorboard metrics
         monitor_gym=True,  # auto-upload the videos of agents playing the game
@@ -59,6 +56,7 @@ def train():
 
                 )
     
+    print("Starting training of agent")
     # model_name = agent.get_parameters()
     agent.learn(args.total_timesteps, 
                 # log_interval=1, 
