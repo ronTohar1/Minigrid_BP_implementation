@@ -1,12 +1,14 @@
 import minigrid
 from minigrid.wrappers import ImgObsWrapper, FullyObsWrapper
+from stable_baselines3.common.monitor import Monitor
 import gymnasium as gym
 
-def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False):
+def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False, monitored=True):
     env = gym.make(env_name, max_episode_steps=max_episode_steps, render_mode=render_mode)
     if not partially_observable:
         env = FullyObsWrapper(env) 
     env = ImgObsWrapper(env)
+    env = Monitor(env)
     return env
 
 def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None):
