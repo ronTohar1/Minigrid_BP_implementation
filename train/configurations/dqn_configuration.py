@@ -4,9 +4,9 @@ import os
 
 @dataclass
 class DQNConfiguration:
-    exp_name: str = "experiment"
+    exp_name: str = "experiment_dk_5_new_FE_16"
     """the name of this experiment"""
-    logdir: str = "./wandb_logs"
+    logdir: str = "./wandb_logs_empty_new_FE"
     """directory for the tensorboard logs"""
     seed: int = 1
     """seed of the experiment"""
@@ -16,7 +16,7 @@ class DQNConfiguration:
     """verbosity of the model"""
 
     # Algorithm specific arguments
-    env_id: str = "MiniGrid-DoorKey-6x6-v0"
+    env_id: str = "MiniGrid-DoorKey-5x5-v0"
     """the id of the environment"""
     total_timesteps: int = 1_000_000
     """total timesteps of the experiments"""
@@ -52,6 +52,9 @@ class DQNConfiguration:
     """final dimension of the feature extractor"""
     policy : str = "CnnPolicy"
     """DQN policy""" 
+
+    #######----------------
+    bp : bool = False
 
 
 

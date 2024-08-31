@@ -43,14 +43,15 @@ def main():
 
 
 learning_rate = [0.0001, 0.0005, 0.001]
-tau = [0.8,0.9,1]
-buffer_size = [10_000, 20_000, 50_000]
-batch_size = [64, 128, 256]
-learning_starts = [10_000, 20_000]
-network_architecture = ["[64,64]", "[64,128]", "[128,128]"]
-features_dim = [128,256,512]
-train_frequency = [10,30]
-exploration_fraction = [0.2,0.3,0.5]
+tau = [0.8,0.7,0.9]
+buffer_size = [20_000, 35_000, 50_000, 10_000]
+batch_size = [128, 256, 512]
+learning_starts = [50_000, 30_000, 10_000]
+network_architecture = ["[256]", "[64]", "[128]"]
+features_dim = [64, 128,256]
+train_frequency = [10,20]
+exploration_fraction = [0.4, 0.5,0.6]
+seeds = [random.randint(0,1000)]
 
 num_combinations = 8
 
@@ -63,13 +64,14 @@ all_combinations = list(itertools.product(learning_rate,
                                           network_architecture, 
                                           features_dim,
                                           train_frequency,
-                                          exploration_fraction
+                                          exploration_fraction,
+                                          seeds
                                           ))
 random_combinations = random.sample(all_combinations, num_combinations)
 
 dqn_configurations = []
 # Iterate over the randomly chosen combinations
-for idx, (lr, tau, buf_size, batch_size, learn_starts, net_arch, feat_dim, train_freq, explor_frac) in enumerate(random_combinations):
+for idx, (lr, tau, buf_size, batch_size, learn_starts, net_arch, feat_dim, train_freq, explor_frac, seed) in enumerate(random_combinations):
     dqn_configurations.append(DQNConfiguration(learning_rate=lr,
                                                tau=tau,
                                                buffer_size=buf_size,
@@ -78,7 +80,8 @@ for idx, (lr, tau, buf_size, batch_size, learn_starts, net_arch, feat_dim, train
                                                network_architecture=net_arch,
                                                feature_extractor_final_dim=feat_dim,
                                                train_frequency=train_freq,
-                                               exploration_fraction=explor_frac))
+                                               exploration_fraction=explor_frac,
+                                               seed=seed))
 
 if __name__ == "__main__":
     main()

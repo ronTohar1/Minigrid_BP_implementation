@@ -1,5 +1,19 @@
 MAX_STEPS = 200
 
+OBJECT_TO_IDX = {
+    "unseen": 0,
+    "empty": 1,
+    "wall": 2,
+    "floor": 3,
+    "door": 4,
+    "key": 5,
+    "ball": 6,
+    "box": 7,
+    "goal": 8,
+    "lava": 9,
+    "agent": 10,
+}
+
 ACTIONS_INDICES = {
         0: 'Turn Left',
         1: 'Turn Right',
@@ -29,8 +43,8 @@ class Orientation:
 ORIENTATION_POS = {
     Orientation.RIGHT: [0,1],
     Orientation.LEFT: [0,-1],
-    Orientation.DOWN: [-1,0],
-    Orientation.UP: [1,0],
+    Orientation.DOWN: [1,0],
+    Orientation.UP: [-1,0],
 }
 
 

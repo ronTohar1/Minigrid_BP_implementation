@@ -4,19 +4,22 @@ from stable_baselines3 import DQN
 from stable_baselines3.common.env_util import make_vec_env
 import tyro
 from train.configurations.dqn_configuration import DQNConfiguration
-from wandb.integration.sb3 import WandbCallback
+# from wandb.integration.sb3 import WandbCallback
 import wandb
 from stable_baselines3.common.vec_env import DummyVecEnv, VecVideoRecorder
 from dataclasses import asdict
+import time
 
 def train():
-    print("train function initiated")
+
+    print("training function initiated")
     # wandb.require("core")
     args = tyro.cli(DQNConfiguration)
     net_arch = eval(args.network_architecture)
     
     def make_env():
-        return create_minigrid_env(env_name=args.env_id)
+        # return create_minigrid_env(env_name=args.env_id, render_mode="rgb_array")
+        return create_minigrid_env(env_name=args.env_id, max_episode_steps=200)
     
     env = make_vec_env(make_env, n_envs=args.num_envs, seed=args.seed)
 
@@ -35,6 +38,13 @@ def train():
         features_extractor_kwargs=dict(features_dim=args.feature_extractor_final_dim),
         net_arch=net_arch,
     )
+
+    # env = VecVideoRecorder(
+    #     env,
+    #     f"videos/{run.id}",
+    #     record_video_trigger=lambda x: x % 2000 == 0,
+    #     video_length=200,
+    # )
 
     agent = DQN(args.policy, 
                 env, 
@@ -59,12 +69,13 @@ def train():
     print("Starting training of agent")
     # model_name = agent.get_parameters()
     agent.learn(args.total_timesteps, 
-                # log_interval=1, 
+                log_interval=1, 
                 tb_log_name=f"dqn_{run.name}", 
                 progress_bar=True,
                 )
     
     run.finish()
     
+
 if __name__ == '__main__':
     train()

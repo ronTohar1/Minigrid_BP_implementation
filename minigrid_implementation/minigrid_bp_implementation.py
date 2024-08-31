@@ -135,7 +135,7 @@ def init_bprogram():
                 ]
     
     map_bthread= [
-                    limit_steps(),
+                    limit_num_steps(),
                    move_forward_only(initial_orientation),
                    rotate_90_deg_only(initial_orientation),
                    ]

@@ -1,13 +1,20 @@
-from dataclasses import dataclass, field, asdict
-from train.configurations.dqn_configuration import DQNConfiguration
-import tyro
+from minigrid.core.grid import Grid
+from minigrid.core.world_object import Wall
+import matplotlib.pyplot as plt
 
 
 def kaka():
-    args = tyro.cli(DQNConfiguration)
-    print(asdict(args))
+    grid = Grid(7,7)
+    # grid.wall_rect(1,1,1,1)
+    grid.set(0,0,Wall())
+    img = grid.render(32, (0,0), 0)
+    plt.imshow(img)
+    plt.show()
+
     
-    # print(SomeConfig([1,2,3]))
+   
+    
+    
     
 
     

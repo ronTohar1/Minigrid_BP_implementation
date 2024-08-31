@@ -54,12 +54,11 @@ def get_doorkey_environment(map_size=3):
     interior_walls = get_interior_walls(rows, door_location)
     key_location = random.choice([(0,0), (1,0), (2,0)])
     agent_location = random.choice([(i,0) for i in range(cols) if (i,0)!=key_location])
-    goal_location = (2,0)
+    goal_location = (map_size-1, map_size-1)
     
     door_bthread = get_door_bthreads(door_location, initial_orientation)
     key_bthread = get_key_bthreads(key_location, initial_orientation)
     walls = get_walls_bthreads(rows, cols, interior_walls)
-    goal
 
     bp.BProgram(bthreads=
                         [start(0,0), ] +
@@ -68,7 +67,7 @@ def get_doorkey_environment(map_size=3):
                                     map_bthread +
                                     # additional_bthreads +
                                     [goal(i,j) for (i, j) in goals_location] +
-                                    ,
+                                    
                         #    event_selection_strategy=bp.SimpleEventSelectionStrategy(),
                         event_selection_strategy=bp.PriorityBasedEventSelectionStrategy(),
                         listener=bp.PrintBProgramRunnerListener())
