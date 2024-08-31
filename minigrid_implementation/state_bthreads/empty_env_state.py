@@ -1,0 +1,58 @@
+import bppy as bp
+from minigrid_implementation.minigrid_events import *
+from minigrid_implementation.utilities import *
+from minigrid_implementation.minigrid_constants import *
+from minigrid.core.grid import Grid
+from minigrid.core.world_object import Goal
+
+class EmptyEnvState:
+    def __init__(self, goal_location, agent_location, initial_direction: Orientation, rows, cols) -> None:
+        self.goal_location = goal_location
+        self.agent_location = agent_location
+        self.agent_direction = initial_direction
+        self.rows = rows
+        self.cols = cols
+
+        self.grid : Grid = self.initialize_grid()
+
+    def initialize_grid(self):
+        grid = Grid(self.cols, self.rows)
+        grid.wall_rect(0,0,self.cols, self.rows)
+        grid.set(*self.goal_location, Goal())
+        return grid
+    
+    def update_agent_location(self, x, y):
+        self.agent_location = np.array((x, y))
+    
+    def update_agent_direction(self, new_direction:Orientation):
+        self.agent_direction = new_direction
+
+    def get_env_state(self):
+        state = self.grid.encode()
+        x,y = self.agent_location
+        state[x,y] = AGENT_STATE
+        return state
+    
+    def render(self):
+        self.grid.render(TILE_PIXELS, self.agent_location, DIR_TO_INT[self.agent_direction])
+
+
+
+@bp.thread
+def agent_state(env_state: EmptyEnvState):
+    current_location = env_state.agent_location
+    while True:
+        e = bp.sync(waitFor=move_event)
+        new_location = np.array((e.data["i"], e.data["j"]))
+        env_state.update_state(*current_location, EMPTY_TILE_STATE)
+        env_state.update_state(new_location, AGENT_STATE)
+
+@bp.thread
+def get_goal_state(i,j):
+    pass
+
+
+@bp.thread
+def get_goal_state(i,j):
+    pass
+

@@ -1,3 +1,4 @@
+import numpy as np
 MAX_STEPS = 200
 
 OBJECT_TO_IDX = {
@@ -40,21 +41,31 @@ class Orientation:
     DOWN = "down"
     UP = "up"
 
-ORIENTATION_POS = {
-    Orientation.RIGHT: [0,1],
-    Orientation.LEFT: [0,-1],
-    Orientation.DOWN: [1,0],
-    Orientation.UP: [-1,0],
+DIR_TO_VEC = {
+    Orientation.RIGHT: np.array([1,0]),
+    Orientation.LEFT: np.array([-1,0]),
+    Orientation.DOWN: np.array([0,1]),
+    Orientation.UP: np.array([0,-1]),
 }
 
+# This is for the minigrdi grid object - expects integer for agent direction
+INT_TO_DIR = {
+    0 : Orientation.RIGHT,
+    1 : Orientation.DOWN,
+    2 : Orientation.LEFT,
+    3 : Orientation.UP
+}
 
+DIR_TO_INT = dict(zip(INT_TO_DIR.values(), INT_TO_DIR.keys()))
 
-# defining the agent actions
-
+class EnvironmentNames:
+    empty5x5 = "MiniGrid-Empty-5x5-v0"
+    empty6x6 = "MiniGrid-Empty-6x6-v0"
+    empty8x8 = "MiniGrid-Empty-8x8-v0"
 
 
 def get_forward_location(current_location, orientation):
-    return [a+b for a,b in zip(list(current_location), ORIENTATION_POS[orientation])]
+    return current_location + DIR_TO_VEC[orientation]
 
 def get_allowed_orientations(current_orientation):
     if current_orientation == Orientation.UP or current_orientation == Orientation.DOWN:
@@ -90,4 +101,3 @@ class Point:
     def __str__(self):
         return "(" + str(self.i) + str(self.j) + ")"
     
-print(Point(0,1) + Point(0,3))

@@ -63,3 +63,9 @@ STATE_TO_IDX = {
     "locked": 2,
 }
 
+
+
+EMPTY_TILE_STATE = (OBJECT_TO_IDX["empty"], 0, 0)
+AGENT_STATE = (OBJECT_TO_IDX["agent"], COLOR_TO_IDX["red"], 0)
+
+

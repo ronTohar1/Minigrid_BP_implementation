@@ -1,7 +1,7 @@
 import minigrid
 from minigrid.wrappers import ImgObsWrapper, FullyObsWrapper
 import numpy as np
-from stable_baselines3.common.monitor import Monitor
+# from stable_baselines3.common.monitor import Monitor
 import gymnasium as gym
 
 def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False, monitored=True):
@@ -9,8 +9,8 @@ def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, parti
     if not partially_observable:
         env = FullyObsWrapper(env) 
     env = ImgObsWrapper(env)
-    env = Monitor(env)
-    env = ChangeAxisWrapper(env)
+    # env = Monitor(env)
+    # env = ChangeAxisWrapper(env)
     return env
 
 def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None):
@@ -42,7 +42,3 @@ class ChangeAxisWrapper(gym.ObservationWrapper):
     def observation(self, observation):
         return np.swapaxes(observation, 0 , 2)
     
-
-
-class EnvironmentsNames:
-    doorkey_6x6 = "MiniGrid-DoorKey-6x6-v0"

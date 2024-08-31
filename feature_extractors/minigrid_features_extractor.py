@@ -6,9 +6,8 @@ import gymnasium as gym
 class MinigridFeaturesExtractor(BaseFeaturesExtractor):
     def __init__(self, observation_space: gym.Space, features_dim: int = 512, normalized_image: bool = False) -> None:
         super().__init__(observation_space, features_dim)
-        # I assume CxHxW images (channels first)
-        # Re-ordering will be done by pre-preprocessing or wrapper (ChangeAxisWrapper implemented by me)
-        n_input_channels = observation_space.shape[0]
+        # I assume HxWxC images (channels first)
+        n_input_channels = observation_space.shape[2]
         self.cnn = nn.Sequential(
             nn.Conv2d(n_input_channels, 16, kernel_size=3,padding="same"),
             nn.ReLU(),

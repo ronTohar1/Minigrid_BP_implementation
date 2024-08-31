@@ -37,8 +37,8 @@ def limit_num_steps():
 
 def get_walls_bthreads(rows, cols, interior_locations=[]):
     walls =  [wall(i, j) for (i, j) in interior_locations] 
-    walls += [wall(-1, j) for j in range(cols)] 
-    walls += [wall(rows, j) for j in range(cols)] 
-    walls += [wall(i, -1) for i in range(rows)] 
-    walls += [wall(i, cols) for i in range(rows)]
+    walls += [wall(0, j) for j in range(cols)] 
+    walls += [wall(rows-1, j) for j in range(cols)] 
+    walls += [wall(i, 0) for i in range(rows)] 
+    walls += [wall(i, cols-1) for i in range(rows)]
     return walls
