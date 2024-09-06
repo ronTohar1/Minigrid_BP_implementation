@@ -22,7 +22,9 @@ def watch_obs():
     state = empty_env.get_env_state()
     env = create_minigrid_env(EnvironmentNames.empty5x5, render_mode="human")
     obs,_ = env.reset()
-    env.render()
+    # env.render()
+    print(env.observation_space)
+    
     
 
 

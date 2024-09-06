@@ -4,15 +4,28 @@ from minigrid_implementation.utilities import *
 from minigrid_implementation.minigrid_constants import *
 from minigrid.core.grid import Grid
 from minigrid.core.world_object import Goal
+from gymnasium.spaces import Box
 
 class EmptyEnvState:
     def __init__(self, goal_location, agent_location, initial_direction: Orientation, rows, cols) -> None:
         self.goal_location = goal_location
+        self.agent_initial_location = agent_location
+        self.agent_initial_direction = initial_direction
+
         self.agent_location = agent_location
         self.agent_direction = initial_direction
+
         self.rows = rows
         self.cols = cols
 
+        self.observation_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
+        self.action_space = 
+
+        self.grid : Grid = self.initialize_grid()
+
+    def reset(self):
+        self.agent_location = self.agent_initial_location
+        self.agent_direction = self.agent_initial_direction
         self.grid : Grid = self.initialize_grid()
 
     def initialize_grid(self):

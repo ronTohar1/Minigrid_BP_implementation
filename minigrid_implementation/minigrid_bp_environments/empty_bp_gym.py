@@ -7,7 +7,8 @@ from minigrid_events import *
 from component_bthreads import *
 from component_bthreads.map_bthreads import *
 from component_bthreads.agent_bthreads import *
-
+from minigrid_implementation.state_bthreads.empty_env_state import *
+import gymnasium as gym
 
 def get_empty_environment(map_size=3):
     rows, cols = map_size, map_size
@@ -15,14 +16,21 @@ def get_empty_environment(map_size=3):
     walls_bthreads = get_walls_bthreads(rows, cols)
     agent_bthreads = [move_forward_only(initial_orientation), rotate_90_deg_only(initial_orientation)]
     
+    empty_state = EmptyEnvState((map_size-2, map_size-2), (1,1), initial_orientation, rows, cols)
+
+    
     bp.BProgram(bthreads=[start(1,1), goal(map_size-2 ,map_size-2), limit_num_steps()] + 
                 walls_bthreads + 
-                agent_bthreads,
+                agent_bthreads +
+                agent_state(empty_state),
                 event_selection_strategy=bp.SimpleEventSelectionStrategy(),
                 listener=bp.PrintBProgramRunnerListener())
 
 
-# class DoorKeyObservationSpace(BPObservationSpace):
+class EmptyObservationSpace(gym.spaces.Space):
+    
+
+# class EmptyObservationSpace(BPObservationSpace):
 #     def __init__(self, dim):
 #         super().__init__([dim], np.int64, None)
 #     def bp_state_to_gym_space(self, bthreads_states):
