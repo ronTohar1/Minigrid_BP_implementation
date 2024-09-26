@@ -2,7 +2,7 @@ from minigrid.core.grid import Grid
 from minigrid.core.world_object import Wall, Key, Door, Floor
 import matplotlib.pyplot as plt
 import bppy as bp
-from minigrid_implementation.state_bthreads.empty_env_state import EmptyEnvState
+from minigrid_implementation.core.empty_env_state import EmptyEnvState
 from minigrid_implementation.environment_initilization import create_minigrid_env
 from minigrid_implementation.utilities import Orientation, EnvironmentNames
 

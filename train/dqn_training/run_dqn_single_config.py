@@ -28,14 +28,14 @@ def run_config(args:DQNConfiguration, slow=False, num_runs=1):
     print("Slow:\n" if slow else "Fast:\n")
 
 
-def main(slow:bool=False, num_runs:int=1, config_file_name:str="dqn_door_key_5x5.yaml"):
+def main(slow:bool=False, num_runs:int=1, config_file:str="dqn_door_key_5x5.yaml"):
 
     # Load the YAML file
     dqn_configs_path = os.path.join(os.getcwd(), "train/dqn_training/config_files")
 
-    config = load_config_from_wandb_config_file(DQNConfiguration, os.path.join(dqn_configs_path, config_file_name))
+    config = load_config_from_wandb_config_file(DQNConfiguration, os.path.join(dqn_configs_path, config_file))
 
-    config.exp_name = config_file_name[:-5] + "-single_training"
+    config.exp_name = config_file[:-5] + "-single_training"
     config.seed = random.randint(0,10000)
     run_config(config, slow, num_runs)
 

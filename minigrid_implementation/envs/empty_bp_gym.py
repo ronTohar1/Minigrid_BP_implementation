@@ -4,10 +4,10 @@ import numpy as np
 import random
 from utilities import *
 from minigrid_events import *
-from component_bthreads import *
-from component_bthreads.map_bthreads import *
-from component_bthreads.agent_bthreads import *
-from minigrid_implementation.state_bthreads.empty_env_state import *
+from core import *
+from core.map_bthreads import *
+from core.agent_bthreads import *
+from minigrid_implementation.core.empty_env_state import *
 import gymnasium as gym
 
 def get_empty_environment(map_size=3):

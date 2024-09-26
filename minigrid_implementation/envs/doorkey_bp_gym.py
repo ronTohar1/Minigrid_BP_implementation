@@ -4,11 +4,11 @@ import numpy as np
 import random
 from utilities import *
 from minigrid_events import *
-from component_bthreads import *
-from component_bthreads.key_bthreads import *
-from component_bthreads.door_bthreads import *
-from component_bthreads.map_bthreads import *
-from component_bthreads.agent_bthreads import *
+from core import *
+from core.key_bthreads import *
+from core.door_bthreads import *
+from core.map_bthreads import *
+from core.agent_bthreads import *
 
 
 def get_key_bthreads(key_location, initial_orientation):

@@ -1,4 +1,4 @@
-from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
+from minigrid_implementation.utils.minigrid_features_extractor import MinigridFeaturesExtractor
 from minigrid_implementation.environment_initilization import create_minigrid_env
 from stable_baselines3 import DQN
 from stable_baselines3.common.env_util import make_vec_env
