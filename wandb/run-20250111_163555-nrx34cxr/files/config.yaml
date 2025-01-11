@@ -1,0 +1,326 @@
+_current_progress_remaining:
+    value: 1
+_custom_logger:
+    value: "False"
+_episode_num:
+    value: 0
+_episode_storage:
+    value: None
+_last_episode_starts:
+    value: '[ True  True  True  True  True  True]'
+_last_obs:
+    value: |-
+        [[[[ 2  2  2  2  2]
+           [ 2  1  2  1  2]
+           [ 2 10  4  1  2]
+           [ 2  5  2  8  2]
+           [ 2  2  2  2  2]]
+
+          [[ 5  5  5  5  5]
+           [ 5  0  5  0  5]
+           [ 5  0  4  0  5]
+           [ 5  4  5  1  5]
+           [ 5  5  5  5  5]]
+
+          [[ 0  0  0  0  0]
+           [ 0  0  0  0  0]
+           [ 0  1  2  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]]]
+
+
+         [[[ 2  2  2  2  2]
+           [ 2 10  4  1  2]
+           [ 2  1  2  1  2]
+           [ 2  5  2  8  2]
+           [ 2  2  2  2  2]]
+
+          [[ 5  5  5  5  5]
+           [ 5  0  4  0  5]
+           [ 5  0  5  0  5]
+           [ 5  4  5  1  5]
+           [ 5  5  5  5  5]]
+
+          [[ 0  0  0  0  0]
+           [ 0  0  2  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]]]
+
+
+         [[[ 2  2  2  2  2]
+           [ 2  1  4  1  2]
+           [ 2 10  2  1  2]
+           [ 2  5  2  8  2]
+           [ 2  2  2  2  2]]
+
+          [[ 5  5  5  5  5]
+           [ 5  0  4  0  5]
+           [ 5  0  5  0  5]
+           [ 5  4  5  1  5]
+           [ 5  5  5  5  5]]
+
+          [[ 0  0  0  0  0]
+           [ 0  0  2  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]]]
+
+
+         [[[ 2  2  2  2  2]
+           [ 2  5  2  1  2]
+           [ 2 10  4  1  2]
+           [ 2  1  2  8  2]
+           [ 2  2  2  2  2]]
+
+          [[ 5  5  5  5  5]
+           [ 5  4  5  0  5]
+           [ 5  0  4  0  5]
+           [ 5  0  5  1  5]
+           [ 5  5  5  5  5]]
+
+          [[ 0  0  0  0  0]
+           [ 0  0  0  0  0]
+           [ 0  3  2  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]]]
+
+
+         [[[ 2  2  2  2  2]
+           [ 2 10  4  1  2]
+           [ 2  5  2  1  2]
+           [ 2  1  2  8  2]
+           [ 2  2  2  2  2]]
+
+          [[ 5  5  5  5  5]
+           [ 5  0  4  0  5]
+           [ 5  4  5  0  5]
+           [ 5  0  5  1  5]
+           [ 5  5  5  5  5]]
+
+          [[ 0  0  0  0  0]
+           [ 0  3  2  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]]]
+
+
+         [[[ 2  2  2  2  2]
+           [ 2 10  4  1  2]
+           [ 2  1  2  1  2]
+           [ 2  5  2  8  2]
+           [ 2  2  2  2  2]]
+
+          [[ 5  5  5  5  5]
+           [ 5  0  4  0  5]
+           [ 5  0  5  0  5]
+           [ 5  4  5  1  5]
+           [ 5  5  5  5  5]]
+
+          [[ 0  0  0  0  0]
+           [ 0  3  2  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]
+           [ 0  0  0  0  0]]]]
+_last_original_obs:
+    value: None
+_logger:
+    value: <stable_baselines3.common.logger.Logger object at 0x000001E8473A9160>
+_n_calls:
+    value: 0
+_n_updates:
+    value: 0
+_num_timesteps_at_start:
+    value: 0
+_stats_window_size:
+    value: 100
+_total_timesteps:
+    value: 1000000
+_vec_normalize_env:
+    value: None
+_wandb:
+    value:
+        cli_version: 0.19.2
+        m: []
+        python_version: 3.12.3
+        t:
+            "1":
+                - 1
+                - 55
+            "2":
+                - 1
+                - 55
+            "3":
+                - 1
+                - 16
+                - 22
+                - 23
+                - 35
+                - 55
+            "4": 3.12.3
+            "5": 0.19.2
+            "8":
+                - 3
+                - 5
+            "12": 0.19.2
+            "13": windows-amd64
+action_noise:
+    value: None
+action_space:
+    value: Discrete(7)
+algo:
+    value: DQN
+batch_norm_stats:
+    value: '[]'
+batch_norm_stats_target:
+    value: '[]'
+batch_size:
+    value: 128
+bp:
+    value: false
+buffer_size:
+    value: 10000
+device:
+    value: cpu
+end_e:
+    value: 0.05
+env:
+    value: <stable_baselines3.common.vec_env.dummy_vec_env.DummyVecEnv object at 0x000001E84413EE40>
+env_id:
+    value: MiniGrid-DoorKey-5x5-v0
+ep_info_buffer:
+    value: deque([], maxlen=100)
+ep_success_buffer:
+    value: deque([], maxlen=100)
+exp_name:
+    value: experiment_dk_5_new_FE_16
+exploration_final_eps:
+    value: 0.05
+exploration_fraction:
+    value: 0.5
+exploration_initial_eps:
+    value: 1
+exploration_rate:
+    value: 0
+exploration_schedule:
+    value: <function get_linear_fn.<locals>.func at 0x000001E8472F7E20>
+feature_extractor_final_dim:
+    value: 128
+gamma:
+    value: 0.99
+gradient_steps:
+    value: 1
+learning_rate:
+    value: 0.0001
+learning_starts:
+    value: 10000
+logdir:
+    value: ./wandb_logs_empty_new_FE
+lr_schedule:
+    value: <function get_schedule_fn.<locals>.<lambda> at 0x000001E844201F80>
+max_grad_norm:
+    value: 10
+n_envs:
+    value: 6
+network_architecture:
+    value: '[64]'
+num_envs:
+    value: 6
+num_timesteps:
+    value: 0
+observation_space:
+    value: Box(0, 255, (3, 5, 5), uint8)
+optimize_memory_usage:
+    value: "False"
+policy:
+    value: CnnPolicy
+policy_class:
+    value: <class 'stable_baselines3.dqn.policies.CnnPolicy'>
+policy_kwargs:
+    value: '{''features_extractor_class'': <class ''feature_extractors.minigrid_features_extractor.MinigridFeaturesExtractor''>, ''features_extractor_kwargs'': {''features_dim'': 128}, ''net_arch'': [64]}'
+q_net:
+    value: |-
+        QNetwork(
+          (features_extractor): MinigridFeaturesExtractor(
+            (cnn): Sequential(
+              (0): Conv2d(3, 64, kernel_size=(3, 3), stride=(1, 1), padding=same)
+              (1): ReLU()
+              (2): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=same)
+              (3): ReLU()
+              (4): Conv2d(128, 512, kernel_size=(3, 3), stride=(1, 1), padding=same)
+              (5): ReLU()
+              (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+              (7): Flatten(start_dim=1, end_dim=-1)
+            )
+            (linear): Sequential(
+              (0): Linear(in_features=2048, out_features=128, bias=True)
+              (1): ReLU()
+            )
+          )
+          (q_net): Sequential(
+            (0): Linear(in_features=128, out_features=64, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=64, out_features=7, bias=True)
+          )
+        )
+q_net_target:
+    value: |-
+        QNetwork(
+          (features_extractor): MinigridFeaturesExtractor(
+            (cnn): Sequential(
+              (0): Conv2d(3, 64, kernel_size=(3, 3), stride=(1, 1), padding=same)
+              (1): ReLU()
+              (2): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=same)
+              (3): ReLU()
+              (4): Conv2d(128, 512, kernel_size=(3, 3), stride=(1, 1), padding=same)
+              (5): ReLU()
+              (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+              (7): Flatten(start_dim=1, end_dim=-1)
+            )
+            (linear): Sequential(
+              (0): Linear(in_features=2048, out_features=128, bias=True)
+              (1): ReLU()
+            )
+          )
+          (q_net): Sequential(
+            (0): Linear(in_features=128, out_features=64, bias=True)
+            (1): ReLU()
+            (2): Linear(in_features=64, out_features=7, bias=True)
+          )
+        )
+replay_buffer:
+    value: <stable_baselines3.common.buffers.ReplayBuffer object at 0x000001E842774920>
+replay_buffer_class:
+    value: <class 'stable_baselines3.common.buffers.ReplayBuffer'>
+replay_buffer_kwargs:
+    value: '{}'
+save_model:
+    value: false
+sde_sample_freq:
+    value: -1
+seed:
+    value: 1
+start_e:
+    value: 1
+start_time:
+    value: 1736606156764514600
+target_network_frequency:
+    value: 400
+target_update_interval:
+    value: 400
+tau:
+    value: 0.8
+tensorboard_log:
+    value: ./wandb_logs_empty_new_FE
+total_timesteps:
+    value: 1000000
+train_freq:
+    value: 'TrainFreq(frequency=10, unit=<TrainFrequencyUnit.STEP: ''step''>)'
+train_frequency:
+    value: 10
+use_sde:
+    value: "False"
+use_sde_at_warmup:
+    value: "False"
+verbose:
+    value: 0

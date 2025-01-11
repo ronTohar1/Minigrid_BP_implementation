@@ -6,14 +6,18 @@ import gymnasium as gym
 class MinigridFeaturesExtractor(BaseFeaturesExtractor):
     def __init__(self, observation_space: gym.Space, features_dim: int = 512, normalized_image: bool = False) -> None:
         super().__init__(observation_space, features_dim)
-        # I assume HxWxC images (channels first)
-        n_input_channels = observation_space.shape[2]
+        # I assume CxHxW images (channels first)
+        n_input_channels = observation_space.shape[0]
+        print("the obser ", observation_space.shape)
         self.cnn = nn.Sequential(
-            nn.Conv2d(n_input_channels, 16, kernel_size=3,padding="same"),
+            nn.Conv2d(n_input_channels, 64, kernel_size=3, padding="same"),
             nn.ReLU(),
-            # nn.Conv2d(16, 32, kernel_size=3),
-            # nn.ReLU(),
-            nn.Flatten(),
+            nn.Conv2d(64, 128, kernel_size=3, padding="same"),
+            nn.ReLU(),
+            nn.Conv2d(128, 512, kernel_size=3, padding="same"),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2),
+            nn.Flatten()
         )
 
         # Compute shape by doing one forward pass

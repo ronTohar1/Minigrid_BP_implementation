@@ -9,6 +9,7 @@ import wandb
 from stable_baselines3.common.vec_env import DummyVecEnv, VecVideoRecorder
 from dataclasses import asdict
 import time
+from wandb.integration.sb3 import WandbCallback
 
 def train():
 
@@ -72,6 +73,11 @@ def train():
                 log_interval=1, 
                 tb_log_name=f"dqn_{run.name}", 
                 progress_bar=True,
+                callback=WandbCallback(
+                        gradient_save_freq=100,
+                        model_save_path=f"models/{run.id}",
+                        verbose=2,
+                    ),
                 )
     
     run.finish()

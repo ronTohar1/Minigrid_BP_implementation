@@ -8,14 +8,15 @@ def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, parti
     env = gym.make(env_name, max_episode_steps=max_episode_steps, render_mode=render_mode)
     if not partially_observable:
         env = FullyObsWrapper(env) 
-    env = ImgObsWrapper(env)
+    env = ImgObsWrapper(env) # Dont use languag/mission description (only the image of the board)
     # env = Monitor(env)
-    # env = ChangeAxisWrapper(env)
+    env = ChangeAxisWrapper(env)
     return env
+
 
 def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None):
     env = gym.make(env_name, max_episode_steps=max_episode_steps, render_mode=render_mode)
-    env = 1
+    # env = 1
     env = minigrid.wrappers.ImgObsWrapper(env)
     return env
 
