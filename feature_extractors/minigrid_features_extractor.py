@@ -8,7 +8,6 @@ class MinigridFeaturesExtractor(BaseFeaturesExtractor):
         super().__init__(observation_space, features_dim)
         # I assume CxHxW images (channels first)
         n_input_channels = observation_space.shape[0]
-        print("the obser ", observation_space.shape)
         self.cnn = nn.Sequential(
             nn.Conv2d(n_input_channels, 64, kernel_size=3, padding="same"),
             nn.ReLU(),

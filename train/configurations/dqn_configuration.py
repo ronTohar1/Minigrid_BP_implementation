@@ -18,7 +18,7 @@ class DQNConfiguration:
     # Algorithm specific arguments
     env_id: str = "MiniGrid-DoorKey-5x5-v0"
     """the id of the environment"""
-    total_timesteps: int = 1_000_000
+    total_timesteps: int = 100_000
     """total timesteps of the experiments"""
     learning_rate: float = 0.0001
     """the learning rate of the optimizer"""
