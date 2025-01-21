@@ -1,0 +1,45 @@
+{
+    "os": "Windows-10-10.0.19045-SP0",
+    "python": "3.11.9",
+    "heartbeatAt": "2025-01-20T11:28:20.347210",
+    "startedAt": "2025-01-20T11:28:17.196430",
+    "docker": null,
+    "cuda": null,
+    "args": [],
+    "state": "running",
+    "program": "c:\\Users\\Ron Tohar\\Desktop\\Teza\\BPMiniGrid\\Minigrid_BP_implementation\\train\\train_agent.py",
+    "codePathLocal": "train\\train_agent.py",
+    "codePath": "train\\train_agent.py",
+    "git": {
+        "remote": "https://github.com/ronTohar1/Minigrid_BP_implementation.git",
+        "commit": "214c45d916fbbb2bf943a6de6a2771d8ccec2d07"
+    },
+    "email": "rontoh@post.bgu.ac.il",
+    "root": "C:/Users/Ron Tohar/Desktop/Teza/BPMiniGrid/Minigrid_BP_implementation",
+    "host": "DESKTOP-QE3TN22",
+    "username": "Ron Tohar",
+    "executable": "C:\\Users\\Ron Tohar\\Desktop\\Teza\\BPMiniGrid\\BPMiniGrid\\.venv\\Scripts\\python.exe",
+    "cpu_count": 2,
+    "cpu_count_logical": 4,
+    "cpu_freq": {
+        "current": 2611.0,
+        "min": 0.0,
+        "max": 2712.0
+    },
+    "cpu_freq_per_core": [
+        {
+            "current": 2611.0,
+            "min": 0.0,
+            "max": 2712.0
+        }
+    ],
+    "disk": {
+        "/": {
+            "total": 237.14745712280273,
+            "used": 207.31745147705078
+        }
+    },
+    "memory": {
+        "total": 7.918952941894531
+    }
+}

@@ -1,0 +1,76 @@
+from typing import Union
+from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
+from minigrid_implementation.environment_initilization import create_minigrid_env
+from stable_baselines3 import A2C, DQN, PPO, SAC
+from stable_baselines3.common.env_util import make_vec_env
+import tyro
+from train.configurations.dqn_configuration import DQNConfiguration
+# from wandb.integration.sb3 import WandbCallback
+import wandb
+from stable_baselines3.common.vec_env import DummyVecEnv, VecVideoRecorder
+from dataclasses import asdict
+import time
+from wandb.integration.sb3 import WandbCallback
+from train.configurations import *
+
+def train(agent, args: BaseConfiguration):
+
+    print("training function initiated")
+    # wandb.require("core")
+    net_arch = eval(args.network_architecture)
+    agent_args = {key: value for key, value in vars(args).items() if key not in vars(BaseConfiguration).keys()}
+    def make_env():
+        return create_minigrid_env(env_name=args.env_id, max_episode_steps=200)
+    
+    env = make_vec_env(make_env, n_envs=args.num_envs, seed=args.seed)
+    
+
+    config = asdict(args)
+
+    run = wandb.init(
+        project=args.exp_name,
+        config=config,
+        sync_tensorboard=True,  # auto-upload sb3's tensorboard metrics
+        monitor_gym=False,  # auto-upload the videos of agents playing the game
+    )
+
+    policy_kwargs = dict(
+        features_extractor_class=MinigridFeaturesExtractor,
+        features_extractor_kwargs=dict(features_dim=args.feature_extractor_final_dim),
+        net_arch=net_arch,
+    )
+
+    # env = VecVideoRecorder(
+    #     env,
+    #     f"videos/{run.id}",
+    #     record_video_trigger=lambda x: x % 2000 == 0,
+    #     video_length=200,
+    # )
+
+    agent = agent(args.policy, 
+                env,
+                **agent_args,
+                policy_kwargs=policy_kwargs,
+                verbose=args.verbose,
+                tensorboard_log=f"{args.logdir}", 
+                )
+    
+    print("Starting training of agent")
+    # model_name = agent.get_parameters()
+    agent.learn(args.total_timesteps, 
+                log_interval=1, 
+                tb_log_name=f"dqn_{run.name}", 
+                progress_bar=True,
+                callback=WandbCallback(
+                        gradient_save_freq=100,
+                        model_save_path=f"models/{run.id}",
+                        verbose=2,
+                        log="all"
+                    ),
+                )
+    
+    run.finish()
+
+
+if __name__ == '__main__':
+    train()

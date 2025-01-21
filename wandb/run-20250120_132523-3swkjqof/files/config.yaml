@@ -1,0 +1,98 @@
+wandb_version: 1
+
+exp_name:
+  desc: null
+  value: experiment
+logdir:
+  desc: null
+  value: ./wandb_logs
+seed:
+  desc: null
+  value: 1
+save_model:
+  desc: null
+  value: false
+verbose:
+  desc: null
+  value: 0
+env_id:
+  desc: null
+  value: MiniGrid-DoorKey-5x5-v0
+total_timesteps:
+  desc: null
+  value: 100000
+num_envs:
+  desc: null
+  value: 6
+network_architecture:
+  desc: null
+  value: '[64]'
+feature_extractor_final_dim:
+  desc: null
+  value: 128
+policy:
+  desc: null
+  value: CnnPolicy
+learning_rate:
+  desc: null
+  value: 0.0007
+n_steps:
+  desc: null
+  value: 5
+gamma:
+  desc: null
+  value: 0.99
+gae_lambda:
+  desc: null
+  value: 1.0
+ent_coef:
+  desc: null
+  value: 0.01
+vf_coef:
+  desc: null
+  value: 0.5
+max_grad_norm:
+  desc: null
+  value: 0.5
+rms_prop_eps:
+  desc: null
+  value: 1.0e-05
+use_rms_prop:
+  desc: null
+  value: true
+use_sde:
+  desc: null
+  value: false
+sde_sample_freq:
+  desc: null
+  value: -1
+_wandb:
+  desc: null
+  value:
+    python_version: 3.11.9
+    cli_version: 0.17.7
+    framework: torch
+    is_jupyter_run: false
+    is_kaggle_kernel: false
+    start_time: 1737372323
+    t:
+      1:
+      - 1
+      - 2
+      - 3
+      - 55
+      2:
+      - 1
+      - 2
+      - 3
+      - 55
+      3:
+      - 16
+      - 23
+      - 35
+      4: 3.11.9
+      5: 0.17.7
+      8:
+      - 3
+      - 5
+      13: windows-amd64

@@ -1,20 +1,10 @@
 from dataclasses import dataclass
+from .base_configuration import BaseConfiguration
 import os
 
 
 @dataclass
-class DQNConfiguration:
-    exp_name: str = "experiment_dk_5_new_FE_16"
-    """the name of this experiment"""
-    logdir: str = "./wandb_logs_empty_new_FE"
-    """directory for the tensorboard logs"""
-    seed: int = 1
-    """seed of the experiment"""
-    save_model: bool = False
-    """whether to save model into the `runs/{run_name}` folder"""
-    verbose : int = 0
-    """verbosity of the model"""
-
+class DQNConfiguration(BaseConfiguration):
     # Algorithm specific arguments
     env_id: str = "MiniGrid-DoorKey-5x5-v0"
     """the id of the environment"""
@@ -44,17 +34,6 @@ class DQNConfiguration:
     """timestep to start learning"""
     train_frequency: int = 10
     """the frequency of training"""
-
-    ########---------------
-    network_architecture : str = "[64]"
-    """architecture of the DQN dense layers"""
-    feature_extractor_final_dim : int = 128
-    """final dimension of the feature extractor"""
-    policy : str = "CnnPolicy"
-    """DQN policy""" 
-
-    #######----------------
-    bp : bool = False
 
 
 

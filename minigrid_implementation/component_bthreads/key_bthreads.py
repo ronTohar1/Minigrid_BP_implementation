@@ -2,7 +2,10 @@ import bppy as bp
 from minigrid_implementation.minigrid_events import *
 from minigrid_implementation.utilities import *
 
-# Did not finish
+# todo: Did not finish (did I really not finish anymore? i dont remember)
+# A Key is an object that we can pick up. we can pick up only one object at a time
+# so we just keep track of the current i,j and wether we dropped or picked up an object
+# at that location
 @bp.thread
 def key(i,j):
     while True:
