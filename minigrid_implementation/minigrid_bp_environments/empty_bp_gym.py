@@ -49,6 +49,7 @@ class EmptyEnvBP(gym.Env):
         bprogram_instance = get_empty_env_bprogram(self)
         self.bprogram = BPwrapper()
         self.bprogram.reset(bprogram_instance)
+        self.bprogram.advance_randomly()
 
     def step(self, action: int):
         if action not in ACTIONS.values():
