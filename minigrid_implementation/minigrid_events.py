@@ -1,4 +1,5 @@
 import bppy as bp
+from minigrid_implementation.utilities import ACTIONS, ACTIONS_INDICES, get_forward_location, Orientation
 
 # defining the internal events for the environment
 move_event = bp.EventSet(lambda e: e.name.startswith("Move"))
@@ -15,6 +16,8 @@ agent_actions_event_set = bp.EventSetList([move_event,
                                            pickup_event,
                                            drop_event,])
 
+# i,j is not really row,col but rather x,y style. 
+# This happened because sadly I discovered that minigrid use x,y and didn't have the will power to change it everywhere.
 class Open(bp.BEvent):
     def __init__(self, i, j):
         super().__init__("Open", {"i": i, "j": j})
@@ -41,3 +44,20 @@ class Drop(bp.BEvent):
 
 class ExternalEvent(bp.BEvent):
     pass
+
+
+
+orientations_ordered = [Orientation.UP, Orientation.RIGHT, Orientation.DOWN, Orientation.LEFT]
+def convert_action_to_bp_action(action: int, current_location, current_orientation: Orientation):
+    print("converting", current_location, current_orientation)
+    if ACTIONS_INDICES[action] == "forward":
+        forward_location = get_forward_location(current_location, current_orientation)
+        return Move(*forward_location)
+    elif ACTIONS_INDICES[action] == "left":
+        curr_index = orientations_ordered.index(current_orientation)
+        new_orientation = orientations_ordered[(curr_index-1) % len(orientations_ordered)]
+        return Rotate(*current_location, new_orientation)
+    elif ACTIONS_INDICES[action] == "right":
+        curr_index = orientations_ordered.index(current_orientation)
+        new_orientation = orientations_ordered[(curr_index+1) % len(orientations_ordered)]
+        return Rotate(*current_location, new_orientation)

@@ -16,13 +16,13 @@ OBJECT_TO_IDX = {
 }
 
 ACTIONS_INDICES = {
-        0: 'Turn Left',
-        1: 'Turn Right',
-        2: 'Forward',
-        3: 'Pickup',
-        4: 'Drop',
-		5: "Toggle",
-		6: "Done",
+        0: 'left',
+        1: 'right',
+        2: 'forward',
+        3: 'pickup',
+        4: 'drop',
+		5: "toggle",
+		6: "done",
 }
 
 ACTIONS = {
@@ -41,6 +41,7 @@ class Orientation:
     DOWN = "down"
     UP = "up"
 
+# Here I decide that it is x,y style and not really i,j style locations
 DIR_TO_VEC = {
     Orientation.RIGHT: np.array([1,0]),
     Orientation.LEFT: np.array([-1,0]),
@@ -48,7 +49,7 @@ DIR_TO_VEC = {
     Orientation.UP: np.array([0,-1]),
 }
 
-# This is for the minigrdi grid object - expects integer for agent direction
+# This is for the minigrid grid object - expects integer for agent direction
 INT_TO_DIR = {
     0 : Orientation.RIGHT,
     1 : Orientation.DOWN,
@@ -66,6 +67,7 @@ class EnvironmentNames:
 
 def get_forward_location(current_location, orientation):
     return current_location + DIR_TO_VEC[orientation]
+
 
 def get_allowed_orientations(current_orientation):
     if current_orientation == Orientation.UP or current_orientation == Orientation.DOWN:

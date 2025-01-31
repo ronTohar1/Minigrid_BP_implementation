@@ -7,11 +7,13 @@ from minigrid_implementation.utilities import *
 def wall(i, j):  # block moves to this wall
     yield bp.sync(block=[Move(i, j), Drop(i,j)])
 
+
 # b-thread for the start of the environment run, triggering the initial location of the agent
 @bp.thread
 def start(i,j):
+    print("started start")
     yield bp.sync(request=Move(i,j), block=bp.AllExcept(Move(i,j)))
-
+    print("my request has been done")
 
 # b-thread representing the goal of the environment, providing a terminal state with reward 1
 @bp.thread
@@ -34,7 +36,8 @@ def limit_num_steps():
         steps+=1
     yield bp.sync(block=bp.All(), localReward=0)
 
-
+# TODO: fix the bug here - if the number of rows and columns is different
+# then there is a bug in the walls because we say i is rows and j columns and it is really x and y not i and j.
 def get_walls_bthreads(rows, cols, interior_locations=[]):
     walls =  [wall(i, j) for (i, j) in interior_locations] 
     walls += [wall(0, j) for j in range(cols)] 

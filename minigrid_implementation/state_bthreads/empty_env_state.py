@@ -6,15 +6,17 @@ from minigrid.core.grid import Grid
 from minigrid.core.world_object import Goal
 from gymnasium.spaces import Box, Discrete
 
-class EmptyEnvState:
-    def __init__(self, goal_location, agent_location, initial_direction: Orientation, rows, cols) -> None:
-        self.goal_location = goal_location
-        self.agent_initial_location = agent_location
-        self.agent_initial_direction = initial_direction
+class EmptyEnv:
+    def __init__(self, rows=5, cols=5, goal_location: tuple = None, agent_location:tuple = None, initial_direction: Orientation = Orientation.RIGHT) -> None:
+        self.goal_location = goal_location if goal_location else (rows-2, cols-2)
+        
 
-        self.agent_location = agent_location
+        self.agent_location = agent_location if agent_location else (1, 1)
         self.agent_direction = initial_direction
 
+        self.agent_initial_location = agent_location
+        self.agent_initial_direction = initial_direction
+        
         self.rows = rows
         self.cols = cols
 
@@ -34,10 +36,10 @@ class EmptyEnvState:
         grid.set(*self.goal_location, Goal())
         return grid
     
-    def update_agent_location(self, x, y):
+    def _update_agent_location(self, x, y):
         self.agent_location = np.array((x, y))
     
-    def update_agent_direction(self, new_direction:Orientation):
+    def _update_agent_direction(self, new_direction:Orientation):
         self.agent_direction = new_direction
 
     def get_env_state(self):
@@ -47,12 +49,13 @@ class EmptyEnvState:
         return state
     
     def render(self):
-        self.grid.render(TILE_PIXELS, self.agent_location, DIR_TO_INT[self.agent_direction])
+        print(self.agent_location)
+        return self.grid.render(TILE_PIXELS, self.agent_location, DIR_TO_INT[self.agent_direction])
 
 
 
 @bp.thread
-def agent_state(env_state: EmptyEnvState):
+def agent_state(env_state: EmptyEnv):
     current_location = env_state.agent_location
     while True:
         e = bp.sync(waitFor=move_event)
