@@ -11,21 +11,20 @@ def wall(i, j):  # block moves to this wall
 # b-thread for the start of the environment run, triggering the initial location of the agent
 @bp.thread
 def start(i,j):
-    print("started start")
     yield bp.sync(request=Move(i,j), block=bp.AllExcept(Move(i,j)))
-    print("my request has been done")
 
 # b-thread representing the goal of the environment, providing a terminal state with reward 1
 @bp.thread
 def goal(i,j):
     steps = 0
+    e = yield bp.sync(waitFor=agent_actions_event_set) # initial move event - not counted
     e = yield bp.sync(waitFor=agent_actions_event_set)
     while e != Move(i,j):
         steps+=1
         e = yield bp.sync(waitFor=agent_actions_event_set)
     
     print("Finished with reward ", 1 - 0.9 * ((steps+1) / MAX_STEPS))
-    yield bp.sync(block=bp.All(), localReward= 1 - 0.9 * ((steps+1) / MAX_STEPS))  # reached goal - terminate the program with a reward
+    yield bp.sync(block=bp.All(), localReward= 1 - 0.9 * ((steps+1) / MAX_STEPS), terminated=True)  # reached goal - terminate the program with a reward
 
 # bthread for limiting the number of steps in the environment
 @bp.thread
@@ -34,7 +33,7 @@ def limit_num_steps():
     while steps < MAX_STEPS:
         yield bp.sync(waitFor=agent_actions_event_set)  # reached goal - terminate the program with a reward of 1
         steps+=1
-    yield bp.sync(block=bp.All(), localReward=0)
+    yield bp.sync(block=bp.All(), localReward=0, truncated=True)
 
 # TODO: fix the bug here - if the number of rows and columns is different
 # then there is a bug in the walls because we say i is rows and j columns and it is really x and y not i and j.

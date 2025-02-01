@@ -37,10 +37,11 @@ class BPwrapper():
 
 	def choose_event(self, event: BEvent):
 		if event in self.selectable_events:
-			print("sorry event is not selectable", event)
 			self.bprog.advance_bthreads(self.bprog.tickets, event)
 			self.update_selectable_events()
-
+			return True
+		else:
+			return False
 
 	def listen(self, event: BEvent):
 		if self.listener:
@@ -55,12 +56,24 @@ class BPwrapper():
 	def super_step(self, event: BEvent):
 		self.bprog.super_step(event)
 
+	# Super step with internal action. This means it could be blocked so we need to check it.
 	def super_step_internal(self, event: BEvent):
 		interrupted = False
 		while event is not None and not interrupted:
-			if self.bprog.listener:
-				interrupted = self.bprog.listener.event_selected(b_program=self, event=event)
-
-			self.choose_event(event)
+			
+			# The only time this could be false is if the first event is not selectable (otherwise the rest are internal events that are selected by the ess so they are always selectable)
+			event_chosen = self.choose_event(event)
+			if self.bprog.listener and event_chosen:
+				interrupted = self.bprog.listener.event_selected(b_program=self.bprog, event=event)
 			event = self.bprog.next_event()
+
+	def get_bthreads_rewards(self):
+		return [x.get("localReward", 0) for x in self.bprog.tickets]
+	
+	def is_terminated(self):
+		return any([x.get("terminated", False) for x in self.bprog.tickets])
+	
+	def is_truncated(self):
+		return any([x.get("truncated", False) for x in self.bprog.tickets])
+
 

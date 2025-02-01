@@ -37,23 +37,24 @@ def key_picked_up(i,j):
         e = yield bp.sync(block=pickup_event, waitFor=drop_event)
         i,j = e.data["i"], e.data["j"]
 
-# bthread for allowing to pickup a key only if we are infront
-@bp.thread
-def key_pickup_if_infront(i,j, initial_orientation):
-    orientation = initial_orientation
-    door_location = [i,j]
+# TODO: Fix it because of the new rotate event
+# # bthread for allowing to pickup a key only if we are infront
+# @bp.thread
+# def key_pickup_if_infront(i,j, initial_orientation):
+#     orientation = initial_orientation
+#     door_location = [i,j]
 
-    e = yield bp.sync(waitFor=move_event) # initial move event
+#     e = yield bp.sync(waitFor=move_event) # initial move event
 
-    while True:
-        agent_location = [e.data["i"], e.data["j"]]
-        if e in rotate_event:
-            orientation = e.data["orientation"]
-        forward_location = get_forward_location(agent_location, orientation)
-        if forward_location == door_location:
-            e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of key
-        else:
-            e = yield bp.sync(block=Pickup(i,j), waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of key
+#     while True:
+#         agent_location = [e.data["i"], e.data["j"]]
+#         if e in rotate_event:
+#             orientation = e.data["orientation"]
+#         forward_location = get_forward_location(agent_location, orientation)
+#         if forward_location == door_location:
+#             e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of key
+#         else:
+#             e = yield bp.sync(block=Pickup(i,j), waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of key
 
         
 

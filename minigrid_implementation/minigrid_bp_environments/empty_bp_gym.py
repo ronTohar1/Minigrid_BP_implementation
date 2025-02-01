@@ -51,12 +51,21 @@ class EmptyEnvBP(gym.Env):
         self.bprogram.reset(bprogram_instance)
         self.bprogram.advance_randomly()
 
+        return self._get_observation(), {}
+
     def step(self, action: int):
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
+        print(action)
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
-        
-        self.bprogram.super_step_internal(bp_action)
+        print(bp_action)
+        event_was_chosen = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
+
+        rewards = self.bprogram.get_bthreads_rewards()
+        reward = sum(rewards)
+        terminated, truncated = self.bprogram.is_terminated(), self.bprogram.is_truncated()
+        info = {}
+        return self._get_observation(), reward, terminated, truncated, info
 
     def initialize_grid(self):
         grid = Grid(self.cols, self.rows)
@@ -71,7 +80,7 @@ class EmptyEnvBP(gym.Env):
     def update_agent_direction(self, new_direction:Orientation):
         self.agent_direction = new_direction
 
-    def get_env_state(self):
+    def _get_observation(self):
         state = self.grid.encode()
         x,y = self.agent_location
         state[x,y] = AGENT_STATE
@@ -85,8 +94,7 @@ class EmptyEnvBP(gym.Env):
 def get_empty_env_bprogram(empty_env: EmptyEnvBP):
     initial_orientation = empty_env.agent_initial_direction
     walls_bthreads = get_walls_bthreads(empty_env.rows, empty_env.cols)
-    agent_bthreads = [ ]
-    # agent_bthreads = [move_forward_only(initial_orientation), rotate_90_deg_only(initial_orientation), ]
+    agent_bthreads = [move_forward_only(initial_orientation), rotate_90_deg_only(initial_orientation), ]
     
     # empty_state = EmptyEnv((map_size-2, map_size-2), (1,1), initial_orientation, rows, cols)
 
@@ -95,7 +103,8 @@ def get_empty_env_bprogram(empty_env: EmptyEnvBP):
                 bthreads=[start(1,1), goal(*(empty_env.goal_location)), limit_num_steps()] + 
                 walls_bthreads + 
                 agent_bthreads +
-                [agent_location_updater(empty_env), agent_orientation_updater(empty_env)],
+                [agent_location_updater(empty_env), agent_orientation_updater(empty_env)]+
+                [empty_env_requester(empty_env.rows, empty_env.cols)],
                 event_selection_strategy=bp.SimpleEventSelectionStrategy(),
                 listener=bp.PrintBProgramRunnerListener())
     
@@ -116,13 +125,12 @@ def agent_orientation_updater(env: EmptyEnvBP):
         env.update_agent_direction(e.data["orientation"])
 
 @bp.thread
-def get_goal_state(i,j):
-    pass
-
-
-@bp.thread
-def get_goal_state(i,j):
-    pass
+def empty_env_requester(rows, cols):
+    all_move_events = [Move(i,j) for i in range(rows) for j in range(cols)]
+    all_rotate_events = [Rotate(orientation) for i in range(rows) for j in range(cols) for orientation in orientations_ordered]
+    all_events = all_move_events + all_rotate_events
+    while True:
+        e = yield bp.sync(request=all_events)
 
 
     

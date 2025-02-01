@@ -23,6 +23,8 @@ def move_forward_only(initial_orientation):
         forward_loc = get_forward_location(location, orientation)
         not_forward_event_set = bp.EventSet(lambda e: (e in move_event) and not (e == Move(*forward_loc)))
         e = yield bp.sync(block=not_forward_event_set, waitFor=bp.EventSetList([move_event, rotate_event]))
+        
         if e in rotate_event:
             orientation = e.data["orientation"]
-        location = [e.data["i"], e.data["j"]]
+        if e in move_event:
+            location = [e.data["i"], e.data["j"]]

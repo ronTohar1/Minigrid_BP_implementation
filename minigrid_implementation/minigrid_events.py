@@ -31,8 +31,8 @@ class Move(bp.BEvent):
         super().__init__("Move", {"i": i, "j": j})
 
 class Rotate(bp.BEvent):
-    def __init__(self, i, j, orientation):
-        super().__init__("Rotate", {"i": i, "j": j, "orientation": orientation})
+    def __init__(self, orientation):
+        super().__init__("Rotate", {"orientation": orientation})
 
 class Pickup(bp.BEvent):
     def __init__(self, i, j):
@@ -49,15 +49,14 @@ class ExternalEvent(bp.BEvent):
 
 orientations_ordered = [Orientation.UP, Orientation.RIGHT, Orientation.DOWN, Orientation.LEFT]
 def convert_action_to_bp_action(action: int, current_location, current_orientation: Orientation):
-    print("converting", current_location, current_orientation)
     if ACTIONS_INDICES[action] == "forward":
         forward_location = get_forward_location(current_location, current_orientation)
         return Move(*forward_location)
     elif ACTIONS_INDICES[action] == "left":
         curr_index = orientations_ordered.index(current_orientation)
         new_orientation = orientations_ordered[(curr_index-1) % len(orientations_ordered)]
-        return Rotate(*current_location, new_orientation)
+        return Rotate(new_orientation)
     elif ACTIONS_INDICES[action] == "right":
         curr_index = orientations_ordered.index(current_orientation)
         new_orientation = orientations_ordered[(curr_index+1) % len(orientations_ordered)]
-        return Rotate(*current_location, new_orientation)
+        return Rotate(new_orientation)
