@@ -106,7 +106,8 @@ def get_empty_env_bprogram(empty_env: EmptyEnvBP):
                 [agent_location_updater(empty_env), agent_orientation_updater(empty_env)]+
                 [empty_env_requester(empty_env.rows, empty_env.cols)],
                 event_selection_strategy=bp.SimpleEventSelectionStrategy(),
-                listener=bp.PrintBProgramRunnerListener())
+                # listener=bp.PrintBProgramRunnerListener()
+                )
     
     return bprogram
 
