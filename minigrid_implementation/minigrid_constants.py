@@ -64,8 +64,7 @@ STATE_TO_IDX = {
 }
 
 
-
 EMPTY_TILE_STATE = (OBJECT_TO_IDX["empty"], 0, 0)
-AGENT_STATE = (OBJECT_TO_IDX["agent"], COLOR_TO_IDX["red"], 0)
+AGENT_STATE = (OBJECT_TO_IDX["agent"], COLOR_TO_IDX["red"], 0) # agent inedx, agent color, agent state
 
 

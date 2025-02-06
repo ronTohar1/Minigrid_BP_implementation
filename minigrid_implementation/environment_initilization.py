@@ -9,7 +9,7 @@ from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
 
 
 def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False, frame_stack=None):
-    env = gym.make(env_name, max_episode_steps=max_episode_steps, render_mode=render_mode)
+    env = gym.make(env_name, max_steps=max_episode_steps, render_mode=render_mode)
     
     if not partially_observable:
         env = FullyObsWrapper(env)
@@ -24,10 +24,9 @@ def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, parti
 
 def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, add_general_BT=False):
     
-    env = gym.make(env_name, max_episode_steps=max_episode_steps, render_mode=render_mode)
+    env = gym.make(env_name, max_steps=max_episode_steps, render_mode=render_mode)
     
-    # if not partially_observable:
-        # env = FullyObsWrapper(env)
+    env = FullyObsWrapper(env)
     env = ObjectsLocationWrapper(env)
     env = ImgObsWrapper(env) # Dont use languag/mission description (only the image of the board)
     env = BPGymEnv(env, add_strategies=True, as_image=True, axis=2, generalBT=add_general_BT) # bp strats assume WxHxC so no need to change axis

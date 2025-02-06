@@ -40,7 +40,6 @@ class EmptyEnvBP(gym.Env):
 
         self.bprogram = None
 
-        print("initialized ", self.agent_location, self.agent_initial_location)
 
     def reset(self):
         self.agent_location = self.agent_initial_location
@@ -56,12 +55,10 @@ class EmptyEnvBP(gym.Env):
     def step(self, action: int):
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
-        print("chose action",action)
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
-        print("The correlating bp action is",bp_action)
-        if bp_action is list:
+        if type(bp_action) is list:
             for action in bp_action:
-                self.bprogram.choose_event(bp_action)
+                self.bprogram.choose_event(action)
         else:
             self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
 
@@ -86,7 +83,8 @@ class EmptyEnvBP(gym.Env):
     def _get_observation(self):
         state = self.grid.encode()
         x,y = self.agent_location
-        state[x,y] = AGENT_STATE
+        curr_agent_state = (AGENT_STATE[0], AGENT_STATE[1], DIR_TO_INT[self.agent_direction])
+        state[x,y] = curr_agent_state
         return state
     
     def render(self):

@@ -23,7 +23,8 @@ def goal(i,j):
         steps+=1
         e = yield bp.sync(waitFor=agent_actions_event_set)
     
-    print("Finished with reward ", 1 - 0.9 * ((steps+1) / MAX_STEPS))
+    print("calculated steps to goal", steps)
+    print("The reward is", 1 - 0.9 * ((steps+1) / MAX_STEPS))
     yield bp.sync(block=bp.All(), localReward= 1 - 0.9 * ((steps+1) / MAX_STEPS), terminated=True)  # reached goal - terminate the program with a reward
 
 # bthread for limiting the number of steps in the environment
