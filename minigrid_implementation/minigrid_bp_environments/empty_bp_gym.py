@@ -56,10 +56,14 @@ class EmptyEnvBP(gym.Env):
     def step(self, action: int):
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
-        print(action)
+        print("chose action",action)
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
-        print(bp_action)
-        event_was_chosen = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
+        print("The correlating bp action is",bp_action)
+        if bp_action is list:
+            for action in bp_action:
+                self.bprogram.choose_event(bp_action)
+        else:
+            self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
 
         rewards = self.bprogram.get_bthreads_rewards()
         reward = sum(rewards)
@@ -74,7 +78,6 @@ class EmptyEnvBP(gym.Env):
         return grid
     
     def update_agent_location(self, x, y):
-        print("updated the location")
         self.agent_location = np.array((x, y))
     
     def update_agent_direction(self, new_direction:Orientation):
@@ -114,9 +117,8 @@ def get_empty_env_bprogram(empty_env: EmptyEnvBP):
 @bp.thread
 def agent_location_updater(env: EmptyEnvBP):
     while True:
-        # print("started locaiton updater")
         e = yield bp.sync(waitFor=move_event)
-        # print("I got one event", e)
+
         env.update_agent_location(e.data["i"], e.data["j"])
 
 @bp.thread

@@ -49,6 +49,8 @@ class ExternalEvent(bp.BEvent):
 
 orientations_ordered = [Orientation.UP, Orientation.RIGHT, Orientation.DOWN, Orientation.LEFT]
 def convert_action_to_bp_action(action: int, current_location, current_orientation: Orientation):
+    if action not in ACTIONS_INDICES:
+        raise Exception("Unknown action", action)
     if ACTIONS_INDICES[action] == "forward":
         forward_location = get_forward_location(current_location, current_orientation)
         return Move(*forward_location)
@@ -60,3 +62,11 @@ def convert_action_to_bp_action(action: int, current_location, current_orientati
         curr_index = orientations_ordered.index(current_orientation)
         new_orientation = orientations_ordered[(curr_index+1) % len(orientations_ordered)]
         return Rotate(new_orientation)
+    elif ACTIONS_INDICES[action] == "pickup":
+        return Pickup(*current_location)
+    elif ACTIONS_INDICES[action] == "drop":
+        return Drop(*current_location)
+    elif ACTIONS_INDICES[action] == "toggle":
+        return [Open(*current_location), Close(*current_location)]
+    else:
+        raise Exception("Dont do done wtf?")
