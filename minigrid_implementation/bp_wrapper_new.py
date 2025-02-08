@@ -1,3 +1,4 @@
+from typing import List
 from bppy import *
 # from util import *
 
@@ -42,6 +43,12 @@ class BPwrapper():
 			return True
 		else:
 			return False
+		
+	def choose_valid_event_from_list(self, events: List[BEvent]):
+		for event in events:
+			if self.choose_event(event):
+				return True
+		return False
 
 	def listen(self, event: BEvent):
 		if self.listener:

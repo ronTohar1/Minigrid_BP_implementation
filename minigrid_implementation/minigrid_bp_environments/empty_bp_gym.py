@@ -20,12 +20,15 @@ from gymnasium.spaces import Box, Discrete
 from minigrid_implementation.bp_wrapper_new import BPwrapper
 
 class EmptyEnvBP(gym.Env):
-    def __init__(self, rows=5, cols=5, goal_location: tuple = None, agent_location:tuple = None, initial_direction: Orientation = Orientation.RIGHT):
+    def __init__(self, rows=5, cols=5, goal_location: tuple = None, agent_location:tuple = None, initial_direction: Orientation = Orientation.RIGHT, max_steps=100):
         super().__init__()
         self.goal_location = goal_location if goal_location else (rows-2, cols-2)
         
         self.agent_location = agent_location if agent_location else (1, 1)
         self.agent_direction = initial_direction
+
+        self.step_count = 0
+        self.max_steps = max_steps
 
         self.agent_initial_location = self.agent_location
         self.agent_initial_direction = self.agent_direction
@@ -40,15 +43,17 @@ class EmptyEnvBP(gym.Env):
 
         self.bprogram = None
 
-
     def reset(self):
         self.agent_location = self.agent_initial_location
         self.agent_direction = self.agent_initial_direction
+        self.step_count = 0
+
         self.grid : Grid = self.initialize_grid()
+
         bprogram_instance = get_empty_env_bprogram(self)
         self.bprogram = BPwrapper()
         self.bprogram.reset(bprogram_instance)
-        self.bprogram.advance_randomly()
+        self.bprogram.advance_randomly() # Initial move event (to the starting location)
 
         return self._get_observation(), {}
 
@@ -57,16 +62,29 @@ class EmptyEnvBP(gym.Env):
             raise ValueError(f"Invalid action {action}")
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
         if type(bp_action) is list:
-            for action in bp_action:
-                self.bprogram.choose_event(action)
+            self.bprogram.choose_valid_event_from_list(bp_action)
         else:
             self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
+        self.step_count += 1
 
-        rewards = self.bprogram.get_bthreads_rewards()
-        reward = sum(rewards)
-        terminated, truncated = self.bprogram.is_terminated(), self.bprogram.is_truncated()
+        # rewards = self.bprogram.get_bthreads_rewards()
+        # reward = sum(rewards)
+        reward = 0
+        # terminated, truncated = self.bprogram.is_terminated(), self.bprogram.is_truncated()
+        terminated, truncated = self.bprogram.is_terminated(), self._is_truncated()
         info = {}
+
+        if terminated:
+            reward = self._calculate_final_reward()
+
         return self._get_observation(), reward, terminated, truncated, info
+    
+    def _calculate_final_reward(self):
+        steps = self.step_count
+        return 1 - 0.9 * (steps / MAX_STEPS)
+
+    def _is_truncated(self):
+        return self.step_count >= self.max_steps
 
     def initialize_grid(self):
         grid = Grid(self.cols, self.rows)

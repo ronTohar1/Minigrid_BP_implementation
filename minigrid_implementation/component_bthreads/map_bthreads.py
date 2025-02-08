@@ -22,19 +22,20 @@ def goal(i,j):
     while e != Move(i,j):
         steps+=1
         e = yield bp.sync(waitFor=agent_actions_event_set)
-    
-    print("calculated steps to goal", steps)
-    print("The reward is", 1 - 0.9 * ((steps+1) / MAX_STEPS))
-    yield bp.sync(block=bp.All(), localReward= 1 - 0.9 * ((steps+1) / MAX_STEPS), terminated=True)  # reached goal - terminate the program with a reward
+    steps += 1
+    yield bp.sync(block=bp.All(), terminated=True, truncated=False)  # reached goal - terminate the program with a reward
 
 # bthread for limiting the number of steps in the environment
+# TODO: What to do here If I cant make a steps limiter because we only get valid actions
+# I can make External event for the action itself and then change it into a regular event for super step 
+# or soemthing like that. This would be cumbersome but it would work. Need to talk to the team about this.
 @bp.thread
 def limit_num_steps():
     steps = 0
     while steps < MAX_STEPS:
         yield bp.sync(waitFor=agent_actions_event_set)  # reached goal - terminate the program with a reward of 1
         steps+=1
-    yield bp.sync(block=bp.All(), localReward=0, truncated=True)
+    yield bp.sync(block=bp.All(), truncated=True)
 
 # TODO: fix the bug here - if the number of rows and columns is different
 # then there is a bug in the walls because we say i is rows and j columns and it is really x and y not i and j.
