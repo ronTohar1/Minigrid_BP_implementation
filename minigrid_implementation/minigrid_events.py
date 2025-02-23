@@ -68,5 +68,7 @@ def convert_action_to_bp_action(action: int, current_location, current_orientati
         return Drop(*current_location)
     elif ACTIONS_INDICES[action] == "toggle":
         return [Open(*current_location), Close(*current_location)]
+    elif ACTIONS_INDICES[action] == "done":
+        return None
     else:
-        raise Exception("Dont do done wtf?")
+        raise Exception("wtf?")

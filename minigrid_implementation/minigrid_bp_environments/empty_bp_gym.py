@@ -37,7 +37,7 @@ class EmptyEnvBP(gym.Env):
         self.cols = cols
 
         self.observation_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
-        self.action_space = Discrete(3) # left, right, forward
+        self.action_space = Discrete(7)
 
         self.grid : Grid = self.initialize_grid()
 
@@ -65,7 +65,6 @@ class EmptyEnvBP(gym.Env):
             self.bprogram.choose_valid_event_from_list(bp_action)
         else:
             x = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
-            print("event chosen", x)
         self.step_count += 1
 
         # rewards = self.bprogram.get_bthreads_rewards()

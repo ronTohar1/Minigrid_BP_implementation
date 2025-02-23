@@ -18,23 +18,24 @@ def door_at(i, j):
 
 # TODO: Fix it because of the new rotate event
 # # bthread for allowing opening a door only if we are facing it directly
-# @bp.thread
-# def door_open_if_infront(i,j,initial_orientation):
-#     orientation = initial_orientation
-#     door_location = [i,j]
-#     e = yield bp.sync(waitFor=move_event) # initial move event
+@bp.thread
+def door_open_if_infront(i,j,initial_orientation):
+    orientation = initial_orientation
+    door_location = [i,j]
+    e = yield bp.sync(waitFor=move_event) # initial move event
 
-#     while True:
-#         agent_location = [e.data["i"], e.data["j"]]
-#         if e in rotate_event:
-#             orientation = e.data["orientation"]
+    while True:
+        if e in move_event:
+            agent_location = [e.data["i"], e.data["j"]]
+        if e in rotate_event:
+            orientation = e.data["orientation"]
 
-#         forward_location = get_forward_location(agent_location, orientation)
-#         if forward_location == door_location:
-#             e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of door
-#         else:
-#             e = yield bp.sync(block=bp.EventSetList([Open(i,j), Close(i,j)]),
-#                                 waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of door
+        forward_location = get_forward_location(agent_location, orientation)
+        if forward_location == door_location:
+            e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of door
+        else:
+            e = yield bp.sync(block=bp.EventSetList([Open(i,j), Close(i,j)]),
+                                waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of door
 
 
 # bthread enforcing the need of a key to open a door

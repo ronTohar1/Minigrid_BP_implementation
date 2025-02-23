@@ -2,7 +2,6 @@ import bppy as bp
 from minigrid_implementation.minigrid_events import *
 from minigrid_implementation.utilities import *
 
-# todo: Did not finish (did I really not finish anymore? i dont remember)
 # A Key is an object that we can pick up. we can pick up only one object at a time
 # so we just keep track of the current i,j and wether we dropped or picked up an object
 # at that location
@@ -37,24 +36,24 @@ def key_picked_up(i,j):
         e = yield bp.sync(block=pickup_event, waitFor=drop_event)
         i,j = e.data["i"], e.data["j"]
 
-# TODO: Fix it because of the new rotate event
 # # bthread for allowing to pickup a key only if we are infront
-# @bp.thread
-# def key_pickup_if_infront(i,j, initial_orientation):
-#     orientation = initial_orientation
-#     door_location = [i,j]
+@bp.thread
+def key_pickup_if_infront(i,j, initial_orientation):
+    orientation = initial_orientation
+    key_location = [i,j]
 
-#     e = yield bp.sync(waitFor=move_event) # initial move event
+    e = yield bp.sync(waitFor=move_event) # initial move event
 
-#     while True:
-#         agent_location = [e.data["i"], e.data["j"]]
-#         if e in rotate_event:
-#             orientation = e.data["orientation"]
-#         forward_location = get_forward_location(agent_location, orientation)
-#         if forward_location == door_location:
-#             e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of key
-#         else:
-#             e = yield bp.sync(block=Pickup(i,j), waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of key
+    while True:
+        if e in move_event:
+            agent_location = [e.data["i"], e.data["j"]]
+        if e in rotate_event:
+            orientation = e.data["orientation"]
+        forward_location = get_forward_location(agent_location, orientation)
+        if forward_location == key_location:
+            e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of key
+        else:
+            e = yield bp.sync(block=Pickup(i,j), waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of key
 
         
 
