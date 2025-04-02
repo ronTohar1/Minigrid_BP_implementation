@@ -50,7 +50,7 @@ def key_pickup_if_infront(i,j, initial_orientation):
         if e in rotate_event:
             orientation = e.data["orientation"]
         forward_location = get_forward_location(agent_location, orientation)
-        if forward_location == key_location:
+        if all(forward_location == key_location):
             e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of key
         else:
             e = yield bp.sync(block=Pickup(i,j), waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of key

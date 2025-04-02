@@ -15,29 +15,13 @@ from minigrid_implementation.minigrid_events import agent_actions_event_set
 from minigrid_implementation.utilities import *
 from minigrid_implementation.minigrid_constants import *
 from minigrid.core.grid import Grid
-from minigrid.core.world_object import Goal
+from minigrid.core.world_object import Goal, Door, Key
 
 from gymnasium.spaces import Box, Discrete
 
 from minigrid_implementation.bp_wrapper_new import BPwrapper
 
-def get_key_bthreads(key_location, initial_orientation):
-    key_bthread=[
-                 key(*key_location), 
-                 key_drop_pickup_alternate(), 
-                 key_picked_up(*key_location), 
-                 key_pickup_only(*key_location), 
-                 key_pickup_if_infront(*key_location, initial_orientation)
-                ]
-    
-def get_door_bthreads(door_location, initial_orientation):
-    door_bthread=[
-                   door(*door_location), 
-                  door_at(*door_location), 
-                  door_alternate_open_close(*door_location), 
-                  door_open_if_infront(*door_location, initial_orientation),
-                  door_open_with_key(*door_location)
-                ]
+
     
 def get_walls_bthreads(rows, cols, interior_locations):
     if rows != cols:
@@ -54,46 +38,37 @@ def get_door_location(rows, cols):
     door_col = random.choice([range(1, cols-1)])
     return (door_row, door_col)
 
-# all cells in the column of the door, except the door ofcourse
-def get_interior_walls(rows, door_location):
-    return [(i, door_location[1]) for i in range(rows) if i != door_location[0]]
-
 
 class DoorKeyEnvBP(gym.Env):
     def __init__(self, rows=5, cols=5, goal_location: tuple = None, agent_location:tuple = None, initial_direction: Orientation = Orientation.RIGHT, max_steps=100):
         super().__init__()
         self.goal_location = goal_location if goal_location else (rows-2, cols-2)
         
-        self.agent_location = agent_location if agent_location else (1, 1)
-        self.agent_direction = initial_direction
+        self.agent_location = None
+        self.agent_direction = None
+
+        self._called_reset = False
 
         self.step_count = 0
         self.max_steps = max_steps
 
-        self.agent_initial_location = self.agent_location
-        self.agent_initial_direction = self.agent_direction
         
-        self.rows = rows
+        self.rows = rows 
         self.cols = cols
 
         self.observation_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
         self.action_space = Discrete(7)
 
-        self.grid : Grid = self.initialize_grid()
-        self.grid.set(*self.goal_location, Goal())
-        self.grid.set(*door_location, Door())
-        self.grid.set(*key_location, Key())
-
         self.bprogram = None
 
     def reset(self):
-        self.agent_location = self.agent_initial_location
-        self.agent_direction = self.agent_initial_direction
+        self._called_reset = True
+
+        self.initialize_grid()
+
         self.step_count = 0
 
-        self.grid : Grid = self.initialize_grid()
-
-        bprogram_instance = get_empty_env_bprogram(self)
+        bprogram_instance = get_doorkey_bp_program(self)
         self.bprogram = BPwrapper()
         self.bprogram.reset(bprogram_instance)
         self.bprogram.advance_randomly() # Initial move event (to the starting location)
@@ -101,13 +76,16 @@ class DoorKeyEnvBP(gym.Env):
         return self._get_observation(), {}
 
     def step(self, action: int):
+        if not self._called_reset:
+            raise Exception("Cannot call step before calling reset")
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
         if type(bp_action) is list:
-            self.bprogram.choose_valid_event_from_list(bp_action)
+            success = self.bprogram.choose_valid_event_from_list(bp_action)
         else:
-            x = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
+            success = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
+        print("action was successful?>", success)
         self.step_count += 1
 
         # rewards = self.bprogram.get_bthreads_rewards()
@@ -128,13 +106,67 @@ class DoorKeyEnvBP(gym.Env):
 
     def _is_truncated(self):
         return self.step_count >= self.max_steps
+    
+    def _rand_int(self, low, high):
+        return np.random.randint(low, high)
 
     def initialize_grid(self):
-        grid = Grid(self.cols, self.rows)
-        grid.wall_rect(0,0,self.cols, self.rows)
-        grid.set(*self.goal_location, Goal())
-        return grid
+        height, width = self.rows, self.cols
+
+        self.grid = Grid(self.cols, self.rows)
+        self.grid.wall_rect(0,0,self.cols, self.rows)
+        self.grid.set(*self.goal_location, Goal())
+
+        self.split_idx = self._rand_int(2, width - 2)
+        
+        self.grid.vert_wall(self.split_idx, 0) # put a splitting wall and leave a column gap for the agent/door
+
+        # Place the agent at a random position and orientation
+        # on the left side of the splitting wall
+        self.place_agent(size=(self.split_idx, height))
+
+        # Place a door in the wall
+        doorIdx = self._rand_int(1, height - 2)
+        self.door_location = self.put_obj(self.split_idx, doorIdx, Door("yellow", is_locked=True))
+        # self.grid.set(splitIdx, doorIdx, Door("yellow", is_locked=True))
+
+        # Place a yellow key on the left side
+        self.key_location = self.place_obj_with_limit(obj=Key("yellow"), top=(0, 0), size=(self.split_idx, height))
     
+    def place_agent(self, size):
+        # Sample an orientation
+        self.agent_direction = INT_TO_DIR[self._rand_int(0, 4)]
+        self.agent_location = self.place_obj_with_limit(obj=None, top=(0, 0), size=size)
+
+    # def place_obj(self, obj, top, size):
+    #     while True:
+    #         pos = self._rand_pos(top, size)
+    #         if self.grid.get(*pos) is None:
+    #             self.grid.set(*pos, obj)
+    #             break
+    #     return pos
+
+    def place_obj_with_limit(self, obj, top, size, max_tries=10000):
+        for i in range(max_tries):
+            pos = self._rand_pos(top, size)
+            if self.grid.get(*pos) is None:
+                if self.agent_location is not None and np.array_equal(pos, self.agent_location):
+                    continue
+                self.grid.set(*pos, obj)
+                return pos
+        
+        raise RecursionError(f"Failed to place object after {max_tries} tries")
+        
+    def put_obj(self, i,j, obj):
+        self.grid.set(i, j, obj)
+        return i,j
+
+    def _rand_pos(self, top, size):
+        return (
+            np.random.randint(top[0], top[0] + size[0]),
+            np.random.randint(top[1], top[1] + size[1])
+        )
+
     def update_agent_location(self, x, y):
         self.agent_location = np.array((x, y))
     
@@ -144,62 +176,108 @@ class DoorKeyEnvBP(gym.Env):
     def _get_observation(self):
         state = self.grid.encode()
         x,y = self.agent_location
-        curr_agent_state = (AGENT_STATE[0], AGENT_STATE[1], DIR_TO_INT[self.agent_direction])
+        curr_agent_state = (AGENT_STATE[0], AGENT_STATE[1], DIR_TO_INT[self.agent_direction]) # agent index, agent color, agent state
         state[x,y] = curr_agent_state
         return state
     
     def render(self):
-        if self.bprogram is None:
+        if self._called_reset is None:
             raise Exception("Cannot render before environment reset")
         return self.grid.render(TILE_PIXELS, self.agent_location, DIR_TO_INT[self.agent_direction])
 
 
+def get_key_bthreads(key_location, initial_orientation):
+    key_bthread=[
+                 key(*key_location), 
+                 key_drop_pickup_alternate(), 
+                 key_picked_up(*key_location), 
+                 key_pickup_only(*key_location), 
+                 key_pickup_if_infront(*key_location, initial_orientation)
+                ]
+    return key_bthread
+    
+def get_door_bthreads(door_location, initial_orientation):
+    door_bthread=[
+                   door(*door_location), 
+                  door_at(*door_location), 
+                  door_alternate_open_close(*door_location), 
+                  door_open_if_infront(*door_location, initial_orientation),
+                  door_open_with_key(*door_location)
+                ]
+    return door_bthread
+
 def get_doorkey_bp_program(env: DoorKeyEnvBP):
     rows, cols = env.rows, env.cols
-    key_location = random.choice([(0,0), (1,0), (2,0)])
-    agent_location = random.choice([(i,0) for i in range(cols) if (i,0)!=key_location])
+    key_location = env.key_location
+    agent_location = env.agent_location
+    agent_orientation = env.agent_direction
     goal_location = env.goal_location 
-    
-    door_bthread = get_door_bthreads(door_location, initial_orientation)
-    key_bthread = get_key_bthreads(key_location, initial_orientation)
-    walls = get_walls_bthreads(rows, cols, interior_walls)
+    door_location = env.door_location
 
-    initial_orientation = env.agent_initial_direction
-    door_location = get_door_location(rows, cols)
-    walls_bthreads = get_walls_bthreads(empty_env.rows, empty_env.cols)
-    interior_walls = get_interior_walls(rows, door_location)
-    agent_bthreads = [move_forward_only(initial_orientation), rotate_90_deg_only(initial_orientation), ]
+    interior_walls = [(env.split_idx, y) for y in range(env.rows)]
+
+
+    door_bthreads = get_door_bthreads(door_location, agent_orientation)
+    key_bthreads = get_key_bthreads(key_location, agent_orientation)
+
+    walls_bthreads = get_walls_bthreads(env.rows, env.cols, interior_walls)
+    agent_bthreads = [move_forward_only(agent_orientation), rotate_90_deg_only(agent_orientation), ]
     
     # empty_state = EmptyEnv((map_size-2, map_size-2), (1,1), initial_orientation, rows, cols)
 
     
     bprogram = bp.BProgram(
-                bthreads=[start(1,1), goal(*(empty_env.goal_location)), limit_num_steps()] + 
+                bthreads=[
+                        start(*agent_location),
+                        goal(*goal_location),
+                        limit_num_steps()] + 
                 walls_bthreads + 
                 agent_bthreads +
-                [agent_location_updater(empty_env), agent_orientation_updater(empty_env)]+
-                [empty_env_requester(empty_env.rows, empty_env.cols)],
+                door_bthreads  + 
+                key_bthreads   +
+                [agent_location_updater(env), agent_orientation_updater(env)]+
+                [key_place_updater(env)]+
+                [doorkey_env_requester(env.rows, env.cols)],
                 event_selection_strategy=bp.SimpleEventSelectionStrategy(),
                 # listener=bp.PrintBProgramRunnerListener()
                 )
+    
+    return bprogram
+    
+
 
 @bp.thread
-def agent_location_updater(env: EmptyEnvBP):
+def agent_location_updater(env: DoorKeyEnvBP):
     while True:
         e = yield bp.sync(waitFor=move_event)
-
         env.update_agent_location(e.data["i"], e.data["j"])
 
 @bp.thread
-def agent_orientation_updater(env: EmptyEnvBP):
+def agent_orientation_updater(env: DoorKeyEnvBP):
     while True:
         e = yield bp.sync(waitFor=rotate_event)
         env.update_agent_direction(e.data["orientation"])
 
 @bp.thread
-def empty_env_requester(rows, cols):
+def key_place_updater(env: DoorKeyEnvBP):
+    while True:
+        e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
+        print("got event", e)
+        if e in drop_event:
+            print("dropped key")
+            env.grid.set(e.data["i"], e.data["j"], Key("yellow"))
+        else:
+            print("picked up key")
+            env.grid.set(e.data["i"], e.data["j"], None)
+
+@bp.thread
+def doorkey_env_requester(rows, cols):
     all_move_events = [Move(i,j) for i in range(rows) for j in range(cols)]
-    all_rotate_events = [Rotate(orientation) for i in range(rows) for j in range(cols) for orientation in orientations_ordered]
-    all_events = all_move_events + all_rotate_events
+    all_rotate_events = [Rotate(orientation) for orientation in orientations_ordered]
+    all_open_events = [Open(i,j) for i in range(rows) for j in range(cols)]
+    all_close_events = [Close(i,j) for i in range(rows) for j in range(cols)]
+    all_pickup_events = [Pickup(i,j) for i in range(rows) for j in range(cols)]
+    all_drop_events = [Drop(i,j) for i in range(rows) for j in range(cols)]
+    all_events = all_move_events + all_rotate_events + all_open_events + all_close_events + all_pickup_events + all_drop_events
     while True:
         e = yield bp.sync(request=all_events)

@@ -31,7 +31,7 @@ def door_open_if_infront(i,j,initial_orientation):
             orientation = e.data["orientation"]
 
         forward_location = get_forward_location(agent_location, orientation)
-        if forward_location == door_location:
+        if all(forward_location == door_location):
             e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of door
         else:
             e = yield bp.sync(block=bp.EventSetList([Open(i,j), Close(i,j)]),
