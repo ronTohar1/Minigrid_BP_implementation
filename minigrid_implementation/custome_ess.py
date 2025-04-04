@@ -81,8 +81,20 @@ class MinigridCustomeESS(EventSelectionStrategy):
                     blocking_event_set = EventSetList([blocking_event_set, block])
                 else:
                     raise TypeError(f"block parameter should be BEvent or EventSet and is {type(block)}")
-            good_event = lambda event : blocking_event_set.__contains__(event) or event in blocked_events
-            possible_events = {event for event in possible_events if not good_event(event)}
+
+        # Convert possible_events to a numpy array for faster filtering
+        possible_events = np.array(list(possible_events))
+        blocked_events = np.array(list(blocked_events))
+
+        # Define a vectorized function to check if an event is blocked
+        def is_blocked(event):
+            return blocking_event_set.__contains__(event) or event in blocked_events
+
+        vectorized_is_blocked = np.vectorize(is_blocked)
+        possible_events = possible_events[~vectorized_is_blocked(possible_events)]
+
+        # Convert back to a set for consistency with the return type
+        possible_events = set(possible_events)
                     
 
         return possible_events
