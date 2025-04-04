@@ -6,7 +6,7 @@ from minigrid_implementation.utilities import *
 @bp.thread
 def door(i,j):
     while True:
-        yield bp.sync(block=[Move(i, j), Drop(i,j)], waitFor=Open(i,j)) 
+        yield bp.sync(block=bp.EventSetList([Move(i, j), Drop(i,j)]), waitFor=Open(i,j)) 
         yield bp.sync(waitFor=Close(i,j))
 
 # bthread for allowing open and closing of a door only at the actual door location

@@ -11,6 +11,7 @@ from minigrid_implementation.component_bthreads.door_bthreads import *
 # from minigrid_implementation.state_bthreads.empty_env_state import EmptyEnv
 import gymnasium as gym
 
+from minigrid_implementation.custome_ess import MinigridCustomeESS
 from minigrid_implementation.minigrid_events import agent_actions_event_set
 from minigrid_implementation.utilities import *
 from minigrid_implementation.minigrid_constants import *
@@ -20,6 +21,7 @@ from minigrid.core.world_object import Goal, Door, Key
 from gymnasium.spaces import Box, Discrete
 
 from minigrid_implementation.bp_wrapper_new import BPwrapper
+from time import time
 
 class DoorKeyEnvBP(gym.Env):
     def __init__(self, rows=5, cols=5, goal_location: tuple = None, agent_location:tuple = None, initial_direction: Orientation = Orientation.RIGHT, max_steps=100):
@@ -62,15 +64,16 @@ class DoorKeyEnvBP(gym.Env):
     def step(self, action: int):
         if not self._called_reset:
             raise Exception("Cannot call step before calling reset")
+        # start_time = time()
+        self.step_count += 1
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
+        
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
         if type(bp_action) is list:
             success = self.bprogram.choose_valid_event_from_list(bp_action)
         else:
             success = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
-        print("action was successful?>", success)
-        self.step_count += 1
 
         # rewards = self.bprogram.get_bthreads_rewards()
         # reward = sum(rewards)
@@ -82,7 +85,9 @@ class DoorKeyEnvBP(gym.Env):
         if terminated:
             reward = self._calculate_final_reward()
 
-        return self._get_observation(), reward, terminated, truncated, info
+        obs = self._get_observation()
+        # print("total took", time()-start_time, "seconds")
+        return obs, reward, terminated, truncated, info
     
     def _calculate_final_reward(self):
         steps = self.step_count
@@ -225,7 +230,8 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
                 [key_place_updater(env)]+
                 [door_state_updater(env)]+
                 [doorkey_env_requester(env.rows, env.cols)],
-                event_selection_strategy=bp.SimpleEventSelectionStrategy(),
+                # event_selection_strategy=bp.SimpleEventSelectionStrategy(),
+                event_selection_strategy=MinigridCustomeESS(),
                 # listener=bp.PrintBProgramRunnerListener()
                 )
     
