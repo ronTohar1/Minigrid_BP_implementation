@@ -6,6 +6,8 @@ import gymnasium as gym
 from minigrid.core.constants import OBJECT_TO_IDX
 from gymnasium.wrappers.frame_stack import FrameStack
 from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
+from minigrid_implementation.minigrid_bp_environments.empty_bp_gym import EmptyEnvBP
+from minigrid_implementation.minigrid_bp_environments.doorkey_bp_gym import DoorKeyEnvBP
 
 
 def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False, frame_stack=None):
@@ -33,6 +35,26 @@ def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, ad
     
     env = ChangeAxisWrapper(env) # for the feature extractor usage.
     return env
+
+def create_minigrid_custome_bp_env(env_name, max_episode_steps=500, render_mode=None, add_general_BT=False):
+    name_parts = env_name.split("-")
+    env_name = name_parts[1]
+    env_size = int(name_parts[2][0]), int(name_parts[2][2])
+    if env_size[0] != env_size[1]:
+        raise Exception("Currently only square envs are supported")
+    if env_name == "Empty":
+        env = EmptyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
+    elif env_name == "DoorKey":
+        env = DoorKeyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
+    else:
+        raise Exception("Currently only Empty and DoorKey envs are supported")
+    
+    # env = ObjectsLocationWrapper(env)
+    env = ChangeAxisWrapper(env) # for the feature extractor usage.
+    return env
+    
+
+
 
 # This is if we want the channels to be the first in the shape of the observation
 # The feature extractor assumes CxHxW, and the observation is actually WxHxC after applying ImgObsWrapper and BPGymWrapper

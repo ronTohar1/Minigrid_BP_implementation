@@ -26,14 +26,10 @@ class DoorKeyEnvBP(gym.Env):
         super().__init__()
         self.goal_location = goal_location if goal_location else (rows-2, cols-2)
         
-        self.agent_location = None
-        self.agent_direction = None
-
         self._called_reset = False
 
         self.step_count = 0
         self.max_steps = max_steps
-
         
         self.rows = rows 
         self.cols = cols
@@ -45,16 +41,21 @@ class DoorKeyEnvBP(gym.Env):
 
     def reset(self, seed=None, options=None, **kwargs):
         super().reset(seed=seed, options=options)
+        # self._np_random, seed = gym.utils.seeding.np_random(seed)  # Ensure RNG is seeded
+        # random.seed(seed)  # Seed Python's random module
+        # np.random.seed(seed)  # Seed NumPy's RNG
+
         self._called_reset = True
+        self.agent_direction = None
+        self.agent_location = None
+        self.step_count = 0
 
         self.initialize_grid()
-
-        self.step_count = 0
 
         bprogram_instance = get_doorkey_bp_program(self)
         self.bprogram = BPwrapper()
         self.bprogram.reset(bprogram_instance)
-        self.bprogram.advance_randomly() # Initial move event (to the starting location)
+        self.bprogram.advance_randomly()  # Ensure this is deterministic
 
         return self._get_observation(), {}
 
@@ -91,7 +92,8 @@ class DoorKeyEnvBP(gym.Env):
         return self.step_count >= self.max_steps
     
     def _rand_int(self, low, high):
-        return self._np_random.integers(low, high)
+        value = self._np_random.integers(low, high)
+        return value
 
     def initialize_grid(self):
         height, width = self.rows, self.cols
@@ -119,7 +121,7 @@ class DoorKeyEnvBP(gym.Env):
     def place_agent(self, size):
         # Sample an orientation
         self.agent_direction = INT_TO_DIR[self._rand_int(0, 4)]
-        self.agent_location = self.place_obj_with_limit(obj=None, top=(1,1), size=size)
+        self.agent_location = self.place_obj_with_limit(obj=None, top=(0,0), size=size)
 
     # def place_obj(self, obj, top, size):
     #     while True:
@@ -247,12 +249,9 @@ def agent_orientation_updater(env: DoorKeyEnvBP):
 def key_place_updater(env: DoorKeyEnvBP):
     while True:
         e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
-        print("got event", e)
         if e in drop_event:
-            print("dropped key")
             env.grid.set(e.data["i"], e.data["j"], Key("yellow"))
         else:
-            print("picked up key")
             env.grid.set(e.data["i"], e.data["j"], None)
 
 @bp.thread

@@ -37,10 +37,12 @@ def limit_num_steps():
         steps+=1
     yield bp.sync(block=bp.All(), truncated=True)
 
-def get_walls_bthreads(rows, cols, interior_locations):
+def get_walls_bthreads(rows, cols, interior_locations=None):
     if rows != cols:
         raise Exception("Rows and columns should be the same for now")
     height, width = rows, cols
+    if interior_locations is None:
+        interior_locations = []
     walls =  [wall(x,y) for (x,y) in interior_locations] 
     walls += [wall(x, 0) for x in range(width)] 
     walls += [wall(x, height-1) for x in range(width)] 

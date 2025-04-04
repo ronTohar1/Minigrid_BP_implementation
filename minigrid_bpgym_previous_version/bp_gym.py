@@ -1,13 +1,13 @@
 import gymnasium
 from gymnasium import spaces
 from bppy import BProgram
-from bp_wrapper import BPwrapper
-from bp_strategies import *
+from minigrid_bpgym_previous_version.bp_wrapper import BPwrapper
+from minigrid_bpgym_previous_version.bp_strategies import *
 import numpy as np
 from bppy import *
 # from util import BOARD_SIZE
 from gymnasium import ObservationWrapper
-from bp_events import *
+from minigrid_bpgym_previous_version.bp_events import *
 
 class BPGymEnv(ObservationWrapper):
     def __init__(self, env, add_strategies=False, as_image=False, axis=0, generalBT=True,**kwargs): # Expecting an environment with a gymnasium interface
