@@ -14,7 +14,8 @@ def door(i,j):
 def door_at(i, j):
     open_door_at_other_locations_event_set = bp.EventSet(lambda e: (e in open_event) and not (e == Open(i,j)))
     close_door_at_other_locations_event_set = bp.EventSet(lambda e: (e in close_event) and not (e == Close(i,j)))
-    yield bp.sync(block=bp.EventSetList([open_door_at_other_locations_event_set, close_door_at_other_locations_event_set]))
+    yield bp.sync(block=bp.EventSetList([open_door_at_other_locations_event_set, 
+                                         close_door_at_other_locations_event_set]))
 
 # TODO: Fix it because of the new rotate event
 # # bthread for allowing opening a door only if we are facing it directly
@@ -34,7 +35,7 @@ def door_open_if_infront(i,j,initial_orientation):
         if all(forward_location == door_location):
             e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event])) # no block as we are infront of door
         else:
-            e = yield bp.sync(block=bp.EventSetList([Open(i,j), Close(i,j)]),
+            e = yield bp.sync(block=bp.EventSetList([Open(*door_location), Close(*door_location)]),
                                 waitFor=bp.EventSetList([move_event, rotate_event])) # not infront of door
 
 

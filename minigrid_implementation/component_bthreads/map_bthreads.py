@@ -37,14 +37,13 @@ def limit_num_steps():
         steps+=1
     yield bp.sync(block=bp.All(), truncated=True)
 
-# TODO: fix the bug here - if the number of rows and columns is different
-# then there is a bug in the walls because we say i is rows and j columns and it is really x and y not i and j.
-def get_walls_bthreads(rows, cols, interior_locations=[]):
+def get_walls_bthreads(rows, cols, interior_locations):
     if rows != cols:
         raise Exception("Rows and columns should be the same for now")
-    walls =  [wall(i, j) for (i, j) in interior_locations] 
-    walls += [wall(0, j) for j in range(cols)] 
-    walls += [wall(rows-1, j) for j in range(cols)] 
-    walls += [wall(i, 0) for i in range(rows)] 
-    walls += [wall(i, cols-1) for i in range(rows)]
+    height, width = rows, cols
+    walls =  [wall(x,y) for (x,y) in interior_locations] 
+    walls += [wall(x, 0) for x in range(width)] 
+    walls += [wall(x, height-1) for x in range(width)] 
+    walls += [wall(0, y) for y in range(height)] 
+    walls += [wall(width-1, y) for y in range(height)]
     return walls

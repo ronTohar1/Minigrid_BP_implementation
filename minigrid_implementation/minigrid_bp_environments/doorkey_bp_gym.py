@@ -21,24 +21,6 @@ from gymnasium.spaces import Box, Discrete
 
 from minigrid_implementation.bp_wrapper_new import BPwrapper
 
-
-    
-def get_walls_bthreads(rows, cols, interior_locations):
-    if rows != cols:
-        raise Exception("Rows and columns should be the same for now")
-    walls =  [wall(i, j) for (i, j) in interior_locations] 
-    walls += [wall(-1, j) for j in range(cols)] 
-    walls += [wall(rows, j) for j in range(cols)] 
-    walls += [wall(i, -1) for i in range(rows)] 
-    walls += [wall(i, cols) for i in range(rows)]
-    return walls
-
-def get_door_location(rows, cols):
-    door_row = random.choice([range(1, rows-1)])
-    door_col = random.choice([range(1, cols-1)])
-    return (door_row, door_col)
-
-
 class DoorKeyEnvBP(gym.Env):
     def __init__(self, rows=5, cols=5, goal_location: tuple = None, agent_location:tuple = None, initial_direction: Orientation = Orientation.RIGHT, max_steps=100):
         super().__init__()
@@ -61,7 +43,8 @@ class DoorKeyEnvBP(gym.Env):
 
         self.bprogram = None
 
-    def reset(self):
+    def reset(self, seed=None, options=None, **kwargs):
+        super().reset(seed=seed, options=options)
         self._called_reset = True
 
         self.initialize_grid()
@@ -108,7 +91,7 @@ class DoorKeyEnvBP(gym.Env):
         return self.step_count >= self.max_steps
     
     def _rand_int(self, low, high):
-        return np.random.randint(low, high)
+        return self._np_random.integers(low, high)
 
     def initialize_grid(self):
         height, width = self.rows, self.cols
@@ -136,7 +119,7 @@ class DoorKeyEnvBP(gym.Env):
     def place_agent(self, size):
         # Sample an orientation
         self.agent_direction = INT_TO_DIR[self._rand_int(0, 4)]
-        self.agent_location = self.place_obj_with_limit(obj=None, top=(0, 0), size=size)
+        self.agent_location = self.place_obj_with_limit(obj=None, top=(1,1), size=size)
 
     # def place_obj(self, obj, top, size):
     #     while True:
@@ -162,9 +145,11 @@ class DoorKeyEnvBP(gym.Env):
         return i,j
 
     def _rand_pos(self, top, size):
+        x = self._rand_int(top[0], top[0] + size[0])
+        y = self._rand_int(top[1], top[1] + size[1])
         return (
-            np.random.randint(top[0], top[0] + size[0]),
-            np.random.randint(top[1], top[1] + size[1])
+            x,
+            y
         )
 
     def update_agent_location(self, x, y):
@@ -207,14 +192,13 @@ def get_door_bthreads(door_location, initial_orientation):
     return door_bthread
 
 def get_doorkey_bp_program(env: DoorKeyEnvBP):
-    rows, cols = env.rows, env.cols
     key_location = env.key_location
     agent_location = env.agent_location
     agent_orientation = env.agent_direction
     goal_location = env.goal_location 
     door_location = env.door_location
 
-    interior_walls = [(env.split_idx, y) for y in range(env.rows)]
+    interior_walls = [(env.split_idx, y) for y in range(env.rows) if y != door_location[1]] # all walls except the door location
 
 
     door_bthreads = get_door_bthreads(door_location, agent_orientation)
@@ -237,6 +221,7 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
                 key_bthreads   +
                 [agent_location_updater(env), agent_orientation_updater(env)]+
                 [key_place_updater(env)]+
+                [door_state_updater(env)]+
                 [doorkey_env_requester(env.rows, env.cols)],
                 event_selection_strategy=bp.SimpleEventSelectionStrategy(),
                 # listener=bp.PrintBProgramRunnerListener()
@@ -269,6 +254,15 @@ def key_place_updater(env: DoorKeyEnvBP):
         else:
             print("picked up key")
             env.grid.set(e.data["i"], e.data["j"], None)
+
+@bp.thread
+def door_state_updater(env: DoorKeyEnvBP):
+    while True:
+        e = yield bp.sync(waitFor=bp.EventSetList([open_event, close_event]))
+        if e in open_event:
+            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=True))
+        else:
+            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_locked=True))
 
 @bp.thread
 def doorkey_env_requester(rows, cols):

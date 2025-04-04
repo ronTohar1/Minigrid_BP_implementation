@@ -9,7 +9,7 @@ def rotate_90_deg_only(initial_orientation):
     while True:
         possible_orientations = get_allowed_orientations(curr_orientation)
         blocked_rotate_events = bp.EventSet(lambda e: e in rotate_event and e.data["orientation"] not in possible_orientations)
-        e = yield bp.sync(block=blocked_rotate_events, waitFor=rotate_event)
+        e = yield bp.sync(block=blocked_rotate_events, waitFor=rotate_event, id="rotate_90_deg_only", sync_place=0)
         curr_orientation = e.data["orientation"]
 
 # allowed Move event to be forward only according to the orientation of the player
