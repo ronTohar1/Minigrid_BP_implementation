@@ -3,6 +3,7 @@ from bppy.gym import *
 import numpy as np
 import random
 # from utilities import *
+from minigrid_implementation.bp_wrapper_minigrid import BPwrapperMinigrid
 from minigrid_implementation.component_bthreads import *
 from minigrid_implementation.component_bthreads.map_bthreads import *
 from minigrid_implementation.component_bthreads.agent_bthreads import *
@@ -55,8 +56,11 @@ class DoorKeyEnvBP(gym.Env):
         self.initialize_grid()
 
         bprogram_instance = get_doorkey_bp_program(self)
-        self.bprogram = BPwrapper()
+        # self.bprogram = BPwrapper()
+        self.bprogram = BPwrapperMinigrid()
         self.bprogram.reset(bprogram_instance)
+
+        # This should be for the starting move.
         self.bprogram.advance_randomly()  # Ensure this is deterministic
 
         return self._get_observation(), {}
@@ -70,11 +74,12 @@ class DoorKeyEnvBP(gym.Env):
             raise ValueError(f"Invalid action {action}")
         
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
-        if type(bp_action) is list:
-            success = self.bprogram.choose_valid_event_from_list(bp_action)
-        else:
-            success = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
-
+        if bp_action is not None:
+            if type(bp_action) is list:
+                success = self.bprogram.choose_valid_event_from_list(bp_action)
+            else:
+                success = self.bprogram.choose_event(bp_action) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
+            # print('success', success)
         # rewards = self.bprogram.get_bthreads_rewards()
         # reward = sum(rewards)
         reward = 0
@@ -91,7 +96,7 @@ class DoorKeyEnvBP(gym.Env):
     
     def _calculate_final_reward(self):
         steps = self.step_count
-        return 1 - 0.9 * (steps / MAX_STEPS)
+        return 1 - 0.9 * (steps / self.max_steps)
 
     def _is_truncated(self):
         return self.step_count >= self.max_steps
@@ -228,8 +233,9 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
                 key_bthreads   +
                 [agent_location_updater(env), agent_orientation_updater(env)]+
                 [key_place_updater(env)]+
-                [door_state_updater(env)]+
-                [doorkey_env_requester(env.rows, env.cols)],
+                [door_state_updater(env)] 
+                # + [doorkey_env_requester(env.rows, env.cols)]
+                ,
                 # event_selection_strategy=bp.SimpleEventSelectionStrategy(),
                 event_selection_strategy=MinigridCustomeESS(),
                 # listener=bp.PrintBProgramRunnerListener()

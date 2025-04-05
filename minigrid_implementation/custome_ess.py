@@ -73,6 +73,7 @@ class MinigridCustomeESS(EventSelectionStrategy):
                 possible_events.add(request)
             elif request is not None:
                 raise TypeError("request parameter should be BEvent or iterable")
+
             if 'block' in statement:
                 block = statement.get('block')
                 if isinstance(block, BEvent):
@@ -82,22 +83,46 @@ class MinigridCustomeESS(EventSelectionStrategy):
                 else:
                     raise TypeError(f"block parameter should be BEvent or EventSet and is {type(block)}")
 
-        # Convert possible_events to a numpy array for faster filtering
-        possible_events = np.array(list(possible_events))
-        blocked_events = np.array(list(blocked_events))
-
-        # Define a vectorized function to check if an event is blocked
-        def is_blocked(event):
-            return blocking_event_set.__contains__(event) or event in blocked_events
-
-        vectorized_is_blocked = np.vectorize(is_blocked)
-        possible_events = possible_events[~vectorized_is_blocked(possible_events)]
-
-        # Convert back to a set for consistency with the return type
-        possible_events = set(possible_events)
+        # Set comprehension is faster and cleaner than np.vectorize
+        possible_events = {
+            event for event in possible_events
+            if event not in blocked_events and not blocking_event_set.__contains__(event)
+        }
                     
 
         return possible_events
+    
+    def is_selectable_event(self, event, statements) -> bool:
+        """
+        Checks whether the given event can be selected from the provided statements.
+
+        Parameters
+        ----------
+        event : :class:`BEvent <bppy.model.b_event.BEvent>`
+            The event to be checked against the statements.
+        statements : list
+            A list of bthread statements to check the event against.
+
+        Returns
+        -------
+        bool
+            True if the event can be selected, False otherwise.
+        """
+        # check if it is not blocked
+        for statement in statements:
+            if 'block' not in statement:
+                continue
+            if isinstance(statement.get('block'), BEvent):
+                if statement.get('block') == event:
+                    return False
+            elif isinstance(statement.get('block'), EventSet):
+                    if statement.get('block').__contains__(event):
+                        return False
+            else:
+                raise TypeError(f"block parameter should be BEvent or EventSet and is {type(statement.get('block'))}")
+            
+        return True
+
 
     def select(self, statements, external_events_queue=[]):
         """
