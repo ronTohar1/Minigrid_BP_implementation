@@ -8,13 +8,15 @@ rotate_event = bp.EventSet(lambda e: e.name.startswith("Rotate"))
 close_event = bp.EventSet(lambda e: e.name.startswith("Close"))
 pickup_event = bp.EventSet(lambda e: e.name.startswith("Pickup"))
 drop_event = bp.EventSet(lambda e: e.name.startswith("Drop"))
+done_event = bp.EventSet(lambda e: e.name.startswith("Done"))
 
 agent_actions_event_set = bp.EventSetList([move_event,
                                            open_event,
                                            rotate_event,
                                            close_event,
                                            pickup_event,
-                                           drop_event,])
+                                           drop_event,
+                                           done_event])
 
 # i,j is not really row,col but rather x,y style. 
 # This happened because sadly I discovered that minigrid use x,y and didn't have the will power to change it everywhere.
@@ -41,6 +43,10 @@ class Pickup(bp.BEvent):
 class Drop(bp.BEvent):
     def __init__(self, i, j):
         super().__init__("Drop", {"i": i, "j": j})
+
+class Done(bp.BEvent):
+    def __init__(self):
+        super().__init__("Done")
 
 class ExternalEvent(bp.BEvent):
     pass
@@ -75,6 +81,6 @@ def convert_action_to_bp_action(action: int, current_location, current_orientati
         return [Open(*forward_location), Close(*forward_location)]
     
     elif ACTIONS_INDICES[action] == "done":
-        return None
+        return Done()
     else:
         raise Exception("wtf?")

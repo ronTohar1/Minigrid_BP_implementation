@@ -122,7 +122,7 @@ class DoorKeyEnvBP(gym.Env):
 
         # Place a door in the wall
         doorIdx = self._rand_int(1, height - 2)
-        self.door_location = self.put_obj(self.split_idx, doorIdx, Door("yellow", is_locked=True))
+        self.door_location = self.put_obj(self.split_idx, doorIdx, Door("yellow", is_locked=True, is_open=False))
         # self.grid.set(splitIdx, doorIdx, Door("yellow", is_locked=True))
 
         # Place a yellow key on the left side
@@ -170,6 +170,10 @@ class DoorKeyEnvBP(gym.Env):
     def update_agent_direction(self, new_direction:Orientation):
         self.agent_direction = new_direction
 
+    # Not needed for anything functional just good if need for tracing current state
+    def update_key_location(self, x, y):
+        self.key_location = (x,y)
+
     def _get_observation(self):
         state = self.grid.encode()
         x,y = self.agent_location
@@ -203,6 +207,7 @@ def get_door_bthreads(door_location, initial_orientation):
                 ]
     return door_bthread
 
+
 def get_doorkey_bp_program(env: DoorKeyEnvBP):
     key_location = env.key_location
     agent_location = env.agent_location
@@ -226,7 +231,7 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
                 bthreads=[
                         start(*agent_location),
                         goal(*goal_location),
-                        limit_num_steps()] + 
+                        ] + 
                 walls_bthreads + 
                 agent_bthreads +
                 door_bthreads  + 
@@ -263,17 +268,22 @@ def key_place_updater(env: DoorKeyEnvBP):
         e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
         if e in drop_event:
             env.grid.set(e.data["i"], e.data["j"], Key("yellow"))
+            env.update_key_location(e.data["i"], e.data["j"])
         else:
             env.grid.set(e.data["i"], e.data["j"], None)
+            env.update_key_location(-1,-1)
+
 
 @bp.thread
 def door_state_updater(env: DoorKeyEnvBP):
+    is_locked = True
     while True:
         e = yield bp.sync(waitFor=bp.EventSetList([open_event, close_event]))
         if e in open_event:
-            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=True))
+            is_locked = False
+            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=True, is_locked=is_locked))
         else:
-            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_locked=True))
+            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=False, is_locked=is_locked))
 
 @bp.thread
 def doorkey_env_requester(rows, cols):

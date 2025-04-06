@@ -7,7 +7,7 @@ from minigrid_implementation.utilities import *
 def door(i,j):
     while True:
         yield bp.sync(block=bp.EventSetList([Move(i, j), Drop(i,j)]), waitFor=Open(i,j)) 
-        yield bp.sync(waitFor=Close(i,j))
+        yield bp.sync(waitFor=Close(i,j), block=bp.EventSetList([Drop(i,j)]))
 
 # bthread for allowing open and closing of a door only at the actual door location
 @bp.thread
@@ -40,11 +40,15 @@ def door_open_if_infront(i,j,initial_orientation):
 
 
 # bthread enforcing the need of a key to open a door
+# after unlocking the door for the first time, the door can be opened without a key
 @bp.thread
 def door_open_with_key(i, j):
     while True:
         yield bp.sync(block=Open(i, j), waitFor=pickup_event)  
-        yield bp.sync(waitFor=drop_event)
+        e = yield bp.sync(waitFor=bp.EventSetList([drop_event, Open(i, j)]))
+        if e == Open(i, j):
+            return
+        
 
 # bthread for opening and closing a door alternation
 @bp.thread

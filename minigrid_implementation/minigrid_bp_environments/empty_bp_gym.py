@@ -116,7 +116,7 @@ def get_empty_env_bprogram(empty_env: EmptyEnvBP):
 
     
     bprogram = bp.BProgram(
-                bthreads=[start(1,1), goal(*(empty_env.goal_location)), limit_num_steps()] + 
+                bthreads=[start(1,1), goal(*(empty_env.goal_location)), limit_num_steps(empty_env.max_steps)] + 
                 walls_bthreads + 
                 agent_bthreads +
                 [agent_location_updater(empty_env), agent_orientation_updater(empty_env)]+
