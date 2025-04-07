@@ -1,6 +1,6 @@
 from typing import Union
 from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
-from minigrid_implementation.environment_initilization import create_minigrid_env
+from minigrid_implementation.environment_initilization import create_minigrid_bp_env, create_minigrid_env, create_minigrid_custome_bp_env
 from stable_baselines3 import A2C, DQN, PPO, SAC
 from stable_baselines3.common.env_util import make_vec_env
 import tyro
@@ -19,10 +19,20 @@ def train(agent, args: BaseConfiguration):
     # wandb.require("core")
     net_arch = eval(args.network_architecture)
     agent_args = {key: value for key, value in vars(args).items() if key not in vars(BaseConfiguration).keys()}
-    def make_env():
-        return create_minigrid_env(env_name=args.env_id, max_episode_steps=200)
+    def make_env(args: BaseConfiguration):
+        
+        def make_env_func():
+            if args.use_bp:
+                print("using bp")
+                return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
+            else:
+                if args.custom_bp_env:
+                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
+                return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
+        return make_env_func
+        
     
-    env = make_vec_env(make_env, n_envs=args.num_envs, seed=args.seed)
+    env = make_vec_env(make_env(args), n_envs=args.num_envs, seed=args.seed)
     
 
     config = asdict(args)
@@ -63,8 +73,8 @@ def train(agent, args: BaseConfiguration):
                 progress_bar=True,
                 callback=WandbCallback(
                         gradient_save_freq=100,
-                        model_save_path=f"models/{run.id}",
-                        verbose=2,
+                        # model_save_path=f"models/{run.id}",
+                        verbose=0,
                         log="all"
                     ),
                 )

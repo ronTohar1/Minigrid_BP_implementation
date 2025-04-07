@@ -3,6 +3,7 @@ from typing import List
 from bppy import *
 
 from minigrid_implementation.custome_ess import MinigridCustomeESS
+from minigrid_implementation.utilities import BTHREAD_FINISHED_STATE, BTHREAD_IGNORE_STATE
 # from util import *
 
 
@@ -86,6 +87,11 @@ class BPwrapperMinigrid():
 	
 	def is_terminated(self):
 		return any([x.get("terminated", False) for x in self.bprog.tickets])
+	
+	def get_current_states(self):
+		states = [x.get("state", BTHREAD_FINISHED_STATE) for x in self.bprog.tickets]
+		states = [s for s in states if s != BTHREAD_IGNORE_STATE]
+		return states
 	
 	def is_truncated(self):
 		return any([x.get("truncated", False) for x in self.bprog.tickets])

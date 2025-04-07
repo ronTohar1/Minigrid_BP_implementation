@@ -14,7 +14,7 @@ class BaseConfiguration:
     """Verbosity of the model"""
     env_id: str = "MiniGrid-DoorKey-5x5-v0"
     """The ID of the environment"""
-    total_timesteps: int = 100_000
+    total_timesteps: int = 3_000_000 
     """Total timesteps of the experiments"""
     num_envs: int = 6
     """The number of parallel game environments"""
@@ -25,3 +25,10 @@ class BaseConfiguration:
     """final dimension of the feature extractor"""
     policy : str = "CnnPolicy"
     """DQN policy""" 
+    max_steps_per_episode: int = 500
+    """Max steps in an episode before truncation"""
+    custom_bp_env: bool = False
+    """Using a custome bp-only environment"""
+    use_bp : bool = False
+    """Using the BP strategies"""
+    

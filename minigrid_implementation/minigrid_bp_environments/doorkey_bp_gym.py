@@ -72,7 +72,7 @@ class DoorKeyEnvBP(gym.Env):
         self.step_count += 1
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
-        
+
         bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
         if bp_action is not None:
             if type(bp_action) is list:
@@ -91,6 +91,7 @@ class DoorKeyEnvBP(gym.Env):
             reward = self._calculate_final_reward()
 
         obs = self._get_observation()
+       
         # print("total took", time()-start_time, "seconds")
         return obs, reward, terminated, truncated, info
     
@@ -232,6 +233,7 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
                         start(*agent_location),
                         goal(*goal_location),
                         ] + 
+                [nada()] +
                 walls_bthreads + 
                 agent_bthreads +
                 door_bthreads  + 

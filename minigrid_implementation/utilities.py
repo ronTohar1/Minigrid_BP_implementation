@@ -59,6 +59,9 @@ INT_TO_DIR = {
 
 DIR_TO_INT = dict(zip(INT_TO_DIR.values(), INT_TO_DIR.keys()))
 
+BTHREAD_FINISHED_STATE = -1
+BTHREAD_IGNORE_STATE = -2
+
 class EnvironmentNames:
     empty5x5 = "MiniGrid-Empty-5x5-v0"
     empty6x6 = "MiniGrid-Empty-6x6-v0"

@@ -6,7 +6,7 @@ import tyro
 from train.configurations.dqn_configuration import DQNConfiguration
 import itertools
 import random
-from train.configurations.load_config_file import load_config_from_wandb_config_file
+from train.configurations.load_config import load_config_from_wandb_config_file
 
 def run_config(args:DQNConfiguration, slow=False, num_runs=1):
 

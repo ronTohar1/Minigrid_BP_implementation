@@ -5,8 +5,13 @@ from minigrid_implementation.utilities import *
 # b-thread representing wall locations, blocking moves to this wall
 @bp.thread
 def wall(i, j):  # block moves to this wall
-    yield bp.sync(block=bp.EventSetList([Move(i, j), Drop(i,j)]))
+    yield bp.sync(block=bp.EventSetList([Move(i, j), Drop(i,j)]), state=BTHREAD_IGNORE_STATE)
 
+@bp.thread
+def nada():
+    yield bp.sync(waitFor=bp.All(), state=5)
+    yield bp.sync(waitFor=bp.All(), state=5)
+    yield bp.sync(waitFor=bp.All(), state=5)
 
 # b-thread for the start of the environment run, triggering the initial location of the agent
 @bp.thread

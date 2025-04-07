@@ -23,7 +23,7 @@ def run_config(args:DQNConfiguration, slow=False, num_runs=1):
             os.system('sbatch --qos=achiya --partition=rtx2080 ' + 'train.sh ' + run_string)
         else:
             r = subprocess.run(['sbatch','train.sh', run_string])
-    # print(run_string)
+    print(run_string)
     print("Slow:\n" if slow else "Fast:\n")
 
 
@@ -42,15 +42,15 @@ def main():
         run_config(dqn_config, slow, num_runs)
 
 
-learning_rate = [0.0001, 0.0005, 0.001]
-tau = [0.8,0.7,0.9]
-buffer_size = [20_000, 35_000, 50_000, 10_000]
+learning_rate = [1,0.001,0.01,0.0005]
+tau = [0.8,0.7,0.9, 0.95]
+buffer_size = [20_000, 10_000, 30_000]
 batch_size = [128, 256, 512]
-learning_starts = [50_000, 30_000, 10_000]
-network_architecture = ["[256]", "[64]", "[128]"]
-features_dim = [64, 128,256]
-train_frequency = [10,20]
-exploration_fraction = [0.4, 0.5,0.6]
+learning_starts = [15_000, 10_000]
+network_architecture = ["[128,128]"]
+features_dim = [128,256,512,64]
+train_frequency = [10,50,100]
+exploration_fraction = [0.4, 0.5,0.6, 0.3, 0.2]
 seeds = [random.randint(0,1000)]
 
 num_combinations = 8
@@ -81,7 +81,7 @@ for idx, (lr, tau, buf_size, batch_size, learn_starts, net_arch, feat_dim, train
                                                feature_extractor_final_dim=feat_dim,
                                                train_frequency=train_freq,
                                                exploration_fraction=explor_frac,
-                                               seed=seed))
+                                               seed=random.randint(0,10000)))
 
 if __name__ == "__main__":
     main()

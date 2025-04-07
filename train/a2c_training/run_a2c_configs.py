@@ -39,9 +39,9 @@ def main():
     num_runs = args.num_runs
     
     param_space = {
-        "learning_rate": [1e-4, 3e-4, 7e-4, 1e-3],
+        "learning_rate": [1e-4, 5e-4, 1e-3, 1e-5],
         "n_steps": [5, 10, 20, 32],
-        "gamma": [0.95, 0.99, 0.995],
+        "gamma": [0.95, 0.99],
         "gae_lambda": [0.9, 0.95, 1.0],
         "ent_coef": [0.0, 0.01, 0.05, 0.1],
         "vf_coef": [0.25, 0.5, 0.75, 1.0],
@@ -50,9 +50,12 @@ def main():
         "use_rms_prop": [True, False],
         "use_sde": [False], # This has to be false when using discrete action space
         # "sde_sample_freq": [-1, 4, 10],
-        "exp_name": ['A2C_find_best_doorkey_8x8'],
-        "network_architecture": ["[128,128]", "[256,256]", "[256,128]", "[256]"],
+        "exp_name": ['A2C_doorkey_8x8_find_best_alot_steps_really'],
+        "network_architecture": ["[512,512]", "[256,128]", "[512, 256]", "[256,256]"],
         "feature_extractor_final_dim": [128, 256, 512],
+        "env_id": ["MiniGrid-DoorKey-8x8-v0"],
+        "use_bp": [True],
+        "max_steps_per_episode": [1000, 1250, 800]
     }
 
     for t in range(args.times):
