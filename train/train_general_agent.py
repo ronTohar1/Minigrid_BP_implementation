@@ -12,6 +12,7 @@ from dataclasses import asdict
 import time
 from wandb.integration.sb3 import WandbCallback
 from train.configurations import *
+from minigrid_implementation.bp_minigrid_feature_extractor import BPMinigridFeatureExtractor
 
 def train(agent, args: BaseConfiguration):
 
@@ -45,7 +46,7 @@ def train(agent, args: BaseConfiguration):
     )
 
     policy_kwargs = dict(
-        features_extractor_class=MinigridFeaturesExtractor,
+        features_extractor_class=MinigridFeaturesExtractor if not args.custom_bp_env else BPMinigridFeatureExtractor,
         features_extractor_kwargs=dict(features_dim=args.feature_extractor_final_dim),
         net_arch=net_arch,
     )

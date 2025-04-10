@@ -7,22 +7,17 @@ from minigrid_implementation.utilities import *
 def wall(i, j):  # block moves to this wall
     yield bp.sync(block=bp.EventSetList([Move(i, j), Drop(i,j)]), state=BTHREAD_IGNORE_STATE)
 
-@bp.thread
-def nada():
-    yield bp.sync(waitFor=bp.All(), state=5)
-    yield bp.sync(waitFor=bp.All(), state=5)
-    yield bp.sync(waitFor=bp.All(), state=5)
 
 # b-thread for the start of the environment run, triggering the initial location of the agent
 @bp.thread
 def start(i,j):
-    yield bp.sync(request=Move(i,j), block=bp.AllExcept(Move(i,j)))
+    yield bp.sync(request=Move(i,j), block=bp.AllExcept(Move(i,j)), state=BTHREAD_IGNORE_STATE)
 
 # b-thread representing the goal of the environment, providing a terminal state with reward 1
 @bp.thread
 def goal(i,j):
-    yield bp.sync(waitFor=Move(i,j), block=Drop(i,j))
-    yield bp.sync(block=bp.All(), terminated=True, truncated=False)  # reached goal - terminate the program with a reward
+    yield bp.sync(waitFor=Move(i,j), block=Drop(i,j), state=0)
+    yield bp.sync(block=bp.All(), terminated=True, truncated=False, state=1)  # reached goal - terminate the program with a reward
 
 # bthread for limiting the number of steps in the environment
 # TODO: What to do here If I cant make a steps limiter because we only get valid actions

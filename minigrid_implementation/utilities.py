@@ -62,6 +62,9 @@ DIR_TO_INT = dict(zip(INT_TO_DIR.values(), INT_TO_DIR.keys()))
 BTHREAD_FINISHED_STATE = -1
 BTHREAD_IGNORE_STATE = -2
 
+BTHREADS_STATE_NAME = "bthreads_state"
+ENV_STATE_NAME = "env_state"
+
 class EnvironmentNames:
     empty5x5 = "MiniGrid-Empty-5x5-v0"
     empty6x6 = "MiniGrid-Empty-6x6-v0"
@@ -78,31 +81,3 @@ def get_allowed_orientations(current_orientation):
     else:
         return [Orientation.UP, Orientation.DOWN]
 
-class Point:
-    def __init__(self, i, j) -> None:
-        self.i = i
-        self.j = j
-
-    def _assert_type(self, other):
-        if type(other) != Point:
-            raise TypeError("wrong type operation with Point: ",type(other))
-    
-    def __eq__(self, other: object) -> bool:
-        if type(other) != Point:
-            if type(other) == list or type(other) == tuple:
-                return len(other) == 2 and other[0] == self.i and other[1] == self.j
-            else:
-                raise TypeError("Cannot compare point with ", type(other))
-        return self.i == other.i and self.j == other.j
-    
-    def __add__(self, o):
-        self._assert_type(o)
-        return Point(self.i + o.i, self.j + o.j)
-    
-    def __neg__(self, o):
-        self._assert_type(o)
-        return Point(self.i - o.i, self.j - o.j)
-    
-    def __str__(self):
-        return "(" + str(self.i) + str(self.j) + ")"
-    

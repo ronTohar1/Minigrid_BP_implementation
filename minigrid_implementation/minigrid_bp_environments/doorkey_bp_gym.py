@@ -176,10 +176,15 @@ class DoorKeyEnvBP(gym.Env):
         self.key_location = (x,y)
 
     def _get_observation(self):
+        env_state = self._get_env_state()
+        bp_state = self.bprogram.get_current_states()
+        
+    def _get_env_state(self):
         state = self.grid.encode()
         x,y = self.agent_location
         curr_agent_state = (AGENT_STATE[0], AGENT_STATE[1], DIR_TO_INT[self.agent_direction]) # agent index, agent color, agent state
         state[x,y] = curr_agent_state
+        
         return state
     
     def render(self):
@@ -233,7 +238,6 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
                         start(*agent_location),
                         goal(*goal_location),
                         ] + 
-                [nada()] +
                 walls_bthreads + 
                 agent_bthreads +
                 door_bthreads  + 
