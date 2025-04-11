@@ -8,6 +8,7 @@ from gymnasium.wrappers.frame_stack import FrameStack
 from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
 from minigrid_implementation.minigrid_bp_environments.empty_bp_gym import EmptyEnvBP
 from minigrid_implementation.minigrid_bp_environments.doorkey_bp_gym import DoorKeyEnvBP
+from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
 
 
 def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False, frame_stack=None):
@@ -50,7 +51,7 @@ def create_minigrid_custome_bp_env(env_name, max_episode_steps=500, render_mode=
         raise Exception("Currently only Empty and DoorKey envs are supported")
     
     # env = ObjectsLocationWrapper(env)
-    env = ChangeAxisWrapper(env) # for the feature extractor usage.
+    env = ChangeAxisWrapperCustomBPEnv(env) # for the feature extractor usage.
     return env
     
 
@@ -68,6 +69,21 @@ class ChangeAxisWrapper(gym.ObservationWrapper):
 
     def observation(self, observation):
         return np.swapaxes(observation, 0 , 2)
+    
+class ChangeAxisWrapperCustomBPEnv(gym.ObservationWrapper):
+    def __init__(self, env: gym.Env, **kwargs):
+        super().__init__(env,**kwargs)
+        old_shape = self.observation_space[ENV_STATE_NAME].shape
+        new_shape = (old_shape[2],old_shape[1],old_shape[0])
+        self.observation_space = gym.spaces.Dict({ENV_STATE_NAME: gym.spaces.Box(low=0, high=255, shape=new_shape, dtype=np.uint8),
+                                                  BTHREADS_STATE_NAME: self.observation_space[BTHREADS_STATE_NAME]})
+        self.action_space = env.action_space
+
+    def observation(self, observation):
+        env_obs = observation[ENV_STATE_NAME]
+        env_obs = np.swapaxes(env_obs, 0 , 2)
+        observation[ENV_STATE_NAME] = env_obs
+        return observation
     
 class ObjectsLocationWrapper(gym.ObservationWrapper):
     def __init__(self, env: gym.Env, print_location=False, partially_observable=False ,**kwargs):

@@ -37,12 +37,18 @@ class DoorKeyEnvBP(gym.Env):
         self.rows = rows 
         self.cols = cols
 
-        self.observation_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
         self.action_space = Discrete(7)
+        self.reset()
+        bp_state_length = len(self.bprogram.get_current_states()) 
+        self.observation_space = gym.spaces.Dict({ENV_STATE_NAME: Box(0, 255, (cols,rows,3), dtype=np.uint8), 
+                                                  BTHREADS_STATE_NAME: Box(-2,10, (bp_state_length,), dtype=np.int32)})
+        # self.observation_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
 
         self.bprogram = None
 
     def reset(self, seed=None, options=None, **kwargs):
+        if seed is None:
+            seed = random.randint(0, 2**31 - 1)
         super().reset(seed=seed, options=options)
         # self._np_random, seed = gym.utils.seeding.np_random(seed)  # Ensure RNG is seeded
         # random.seed(seed)  # Seed Python's random module
@@ -178,6 +184,9 @@ class DoorKeyEnvBP(gym.Env):
     def _get_observation(self):
         env_state = self._get_env_state()
         bp_state = self.bprogram.get_current_states()
+        state = {ENV_STATE_NAME: env_state, BTHREADS_STATE_NAME: bp_state}
+        return state
+
         
     def _get_env_state(self):
         state = self.grid.encode()

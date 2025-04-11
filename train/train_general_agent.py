@@ -39,15 +39,17 @@ def train(agent, args: BaseConfiguration):
     config = asdict(args)
 
     run = wandb.init(
+        mode="disabled",
         project=args.exp_name,
         config=config,
         sync_tensorboard=True,  # auto-upload sb3's tensorboard metrics
         monitor_gym=False,  # auto-upload the videos of agents playing the game
     )
 
+    features_extractor_kwargs = dict(features_dim=args.feature_extractor_final_dim)
     policy_kwargs = dict(
         features_extractor_class=MinigridFeaturesExtractor if not args.custom_bp_env else BPMinigridFeatureExtractor,
-        features_extractor_kwargs=dict(features_dim=args.feature_extractor_final_dim),
+        features_extractor_kwargs=features_extractor_kwargs,
         net_arch=net_arch,
     )
 
@@ -58,7 +60,7 @@ def train(agent, args: BaseConfiguration):
     #     video_length=200,
     # )
 
-    agent = agent(args.policy, 
+    agent = agent(args.policy if not args.custom_bp_env else "MultiInputPolicy", 
                 env,
                 **agent_args,
                 policy_kwargs=policy_kwargs,
@@ -84,4 +86,4 @@ def train(agent, args: BaseConfiguration):
 
 
 if __name__ == '__main__':
-    train()
+    train(PPO, PPOConfiguration())
