@@ -3,8 +3,10 @@ from typing import List
 from bppy import *
 
 from minigrid_implementation.custome_ess import MinigridCustomeESS
-from minigrid_implementation.utilities import BTHREAD_FINISHED_STATE, BTHREAD_IGNORE_STATE
+from minigrid_implementation.utilities import *
 # from util import *
+import torch
+import torch.nn.functional as F
 
 
 
@@ -91,7 +93,25 @@ class BPwrapperMinigrid():
 	def get_current_states(self):
 		states = [x.get("state", BTHREAD_FINISHED_STATE) for x in self.bprog.tickets]
 		states = [s for s in states if s != BTHREAD_IGNORE_STATE]
+		if any([ s < MIN_BTHREAD_VALUE or s > MAX_BTHREAD_VALUE for s in states]):
+			raise ValueError(f"A BThread state is out of bounds")
+		# states = self._normalize_states(states)
+		states = self.to_one_hot_torch(torch.tensor(states), min_val=MIN_BTHREAD_VALUE, max_val=MAX_BTHREAD_VALUE)
 		return states
+	
+	def to_one_hot_torch(self, tensor, min_val, max_val):
+		num_classes = max_val - min_val + 1
+		
+		shifted = tensor - min_val
+		return F.one_hot(shifted, num_classes=num_classes).float()
+	
+	def _normalize_states(self, states):
+		if len(states) == 0:
+			return states
+		min_state = MAX_BTHREAD_VALUE
+		max_state = MIN_BTHREAD_VALUE
+		normalize = lambda x: (x - min_state) / (max_state - min_state)
+		return [normalize(s) for s in states]	
 	
 	def is_truncated(self):
 		return any([x.get("truncated", False) for x in self.bprog.tickets])

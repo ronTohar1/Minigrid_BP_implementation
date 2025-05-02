@@ -27,8 +27,16 @@ class BaseConfiguration:
     """DQN policy""" 
     max_steps_per_episode: int = 500
     """Max steps in an episode before truncation"""
+
+    bp_hidden_layer: int = 256
+    """Hidden layer of the BP feature extractor"""
+    bp_features_dim: int = 128
+    """Final dimension of the BP feature extractor"""
+    
     custom_bp_env: bool = False
     """Using a custome bp-only environment"""
+    use_bthreads_state: bool = False
+    """Using bthread states for the observation"""
     use_bp : bool = False
     """Using the BP strategies"""
     

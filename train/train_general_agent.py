@@ -28,7 +28,7 @@ def train(agent, args: BaseConfiguration):
                 return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
             else:
                 if args.custom_bp_env:
-                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
+                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, use_bthreads_state=args.use_bthreads_state)
                 return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
         return make_env_func
         
@@ -39,16 +39,21 @@ def train(agent, args: BaseConfiguration):
     config = asdict(args)
 
     run = wandb.init(
-        mode="disabled",
+        # mode="disabled",
         project=args.exp_name,
         config=config,
         sync_tensorboard=True,  # auto-upload sb3's tensorboard metrics
         monitor_gym=False,  # auto-upload the videos of agents playing the game
     )
 
+
     features_extractor_kwargs = dict(features_dim=args.feature_extractor_final_dim)
+    if args.custom_bp_env and args.use_bthreads_state:
+        features_extractor_kwargs["bp_hidden_layer"] = args.bp_hidden_layer
+        features_extractor_kwargs["bp_features_dim"] = args.bp_features_dim
+
     policy_kwargs = dict(
-        features_extractor_class=MinigridFeaturesExtractor if not args.custom_bp_env else BPMinigridFeatureExtractor,
+        features_extractor_class=BPMinigridFeatureExtractor,
         features_extractor_kwargs=features_extractor_kwargs,
         net_arch=net_arch,
     )
@@ -86,4 +91,4 @@ def train(agent, args: BaseConfiguration):
 
 
 if __name__ == '__main__':
-    train(PPO, PPOConfiguration())
+    train(PPO, PPOConfiguration(custom_bp_env=True, use_bthreads_state=True))

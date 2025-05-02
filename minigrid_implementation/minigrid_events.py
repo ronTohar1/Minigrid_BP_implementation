@@ -33,7 +33,7 @@ class Move(bp.BEvent):
         super().__init__("Move", {"i": i, "j": j})
 
 class Rotate(bp.BEvent):
-    def __init__(self, orientation):
+    def __init__(self, orientation: Orientation):
         super().__init__("Rotate", {"orientation": orientation})
 
 class Pickup(bp.BEvent):

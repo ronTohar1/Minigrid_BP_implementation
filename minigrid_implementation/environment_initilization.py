@@ -26,6 +26,7 @@ def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, parti
 
 
 def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, add_general_BT=False):
+    """create a minigrid environment with bp strategies option"""
     
     env = gym.make(env_name, max_steps=max_episode_steps, render_mode=render_mode)
     
@@ -37,7 +38,12 @@ def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, ad
     env = ChangeAxisWrapper(env) # for the feature extractor usage.
     return env
 
-def create_minigrid_custome_bp_env(env_name, max_episode_steps=500, render_mode=None, add_general_BT=False):
+def create_minigrid_custome_bp_env(env_name, 
+                                   max_episode_steps=500, 
+                                   render_mode=None, 
+                                   add_general_BT=False, 
+                                   use_bthreads_state: bool = False,):
+    """Create a minigrid environment that is based on a BProgram only"""
     name_parts = env_name.split("-")
     env_name = name_parts[1]
     env_size = int(name_parts[2][0]), int(name_parts[2][2])
@@ -46,12 +52,13 @@ def create_minigrid_custome_bp_env(env_name, max_episode_steps=500, render_mode=
     if env_name == "Empty":
         env = EmptyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
     elif env_name == "DoorKey":
-        env = DoorKeyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
+        env = DoorKeyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     else:
         raise Exception("Currently only Empty and DoorKey envs are supported")
     
     # env = ObjectsLocationWrapper(env)
-    env = ChangeAxisWrapperCustomBPEnv(env) # for the feature extractor usage.
+    env = ChangeAxisWrapperCustomBPEnv(env) if use_bthreads_state else ChangeAxisWrapper(env)# for the feature extractor usage.
+
     return env
     
 

@@ -25,9 +25,17 @@ from minigrid_implementation.bp_wrapper_new import BPwrapper
 from time import time
 
 class DoorKeyEnvBP(gym.Env):
-    def __init__(self, rows=5, cols=5, goal_location: tuple = None, agent_location:tuple = None, initial_direction: Orientation = Orientation.RIGHT, max_steps=100):
+    def __init__(self, 
+                 rows=5, 
+                 cols=5, 
+                 goal_location: tuple = None, 
+                 agent_location:tuple = None, 
+                 initial_direction: Orientation = Orientation.RIGHT, 
+                 max_steps=100, 
+                 use_bthreads_state: bool = False):
         super().__init__()
         self.goal_location = goal_location if goal_location else (rows-2, cols-2)
+        self.use_bthreads_state = use_bthreads_state
         
         self._called_reset = False
 
@@ -39,10 +47,13 @@ class DoorKeyEnvBP(gym.Env):
 
         self.action_space = Discrete(7)
         self.reset()
-        bp_state_length = len(self.bprogram.get_current_states()) 
-        self.observation_space = gym.spaces.Dict({ENV_STATE_NAME: Box(0, 255, (cols,rows,3), dtype=np.uint8), 
-                                                  BTHREADS_STATE_NAME: Box(-2,10, (bp_state_length,), dtype=np.int32)})
-        # self.observation_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
+        obs_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
+        if use_bthreads_state:
+            bp_state_shape = self.bprogram.get_current_states().shape
+            self.observation_space = gym.spaces.Dict({ENV_STATE_NAME: obs_space, 
+                                                      BTHREADS_STATE_NAME: Box(low=0.0, high=1.0, shape=bp_state_shape, dtype=np.int32)})
+        else:
+            self.observation_space = obs_space
 
         self.bprogram = None
 
@@ -183,8 +194,11 @@ class DoorKeyEnvBP(gym.Env):
 
     def _get_observation(self):
         env_state = self._get_env_state()
-        bp_state = self.bprogram.get_current_states()
-        state = {ENV_STATE_NAME: env_state, BTHREADS_STATE_NAME: bp_state}
+        if self.use_bthreads_state:
+            bp_state = self.bprogram.get_current_states()
+            state = {ENV_STATE_NAME: env_state, BTHREADS_STATE_NAME: bp_state}
+        else:
+            state = env_state
         return state
 
         
@@ -235,19 +249,14 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
 
     door_bthreads = get_door_bthreads(door_location, agent_orientation)
     key_bthreads = get_key_bthreads(key_location, agent_orientation)
-
-    walls_bthreads = get_walls_bthreads(env.rows, env.cols, interior_walls)
-    agent_bthreads = [move_forward_only(agent_orientation), rotate_90_deg_only(agent_orientation), ]
+    map_bthreads = get_map_bthreads(env.rows, env.cols, goal_location, agent_location, interior_walls)
+    agent_bthreads = get_agent_bthreads(agent_orientation)
     
     # empty_state = EmptyEnv((map_size-2, map_size-2), (1,1), initial_orientation, rows, cols)
 
     
     bprogram = bp.BProgram(
-                bthreads=[
-                        start(*agent_location),
-                        goal(*goal_location),
-                        ] + 
-                walls_bthreads + 
+                bthreads= map_bthreads + 
                 agent_bthreads +
                 door_bthreads  + 
                 key_bthreads   +

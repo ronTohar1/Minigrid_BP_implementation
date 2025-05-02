@@ -19,19 +19,6 @@ def goal(i,j):
     yield bp.sync(waitFor=Move(i,j), block=Drop(i,j), state=0)
     yield bp.sync(block=bp.All(), terminated=True, truncated=False, state=1)  # reached goal - terminate the program with a reward
 
-# bthread for limiting the number of steps in the environment
-# TODO: What to do here If I cant make a steps limiter because we only get valid actions
-# I can make External event for the action itself and then change it into a regular event for super step 
-# or soemthing like that. This would be cumbersome but it would work. Need to talk to the team about this.
-# @bp.thread
-# def limit_num_steps(max_steps:int):
-#     steps = 0
-#     yield bp.sync(waitFor=move_event) # starting move event - not counted
-#     while steps < max_steps:
-#         yield bp.sync(waitFor=agent_actions_event_set)  # reached goal - terminate the program with a reward of 1
-#         steps+=1
-#     yield bp.sync(block=bp.All(), truncated=True, terminated=False)
-
 def get_walls_bthreads(rows, cols, interior_locations=None):
     if rows != cols:
         raise Exception("Rows and columns should be the same for now")
@@ -44,3 +31,9 @@ def get_walls_bthreads(rows, cols, interior_locations=None):
     walls += [wall(0, y) for y in range(height)] 
     walls += [wall(width-1, y) for y in range(height)]
     return walls
+
+def get_map_bthreads(rows, cols, goal_location, start_location, interior_locations=None):
+    if rows != cols:
+        raise Exception("Rows and columns should be the same for now")
+    walls = get_walls_bthreads(rows, cols, interior_locations)
+    return walls + [goal(*goal_location), start(*start_location)]

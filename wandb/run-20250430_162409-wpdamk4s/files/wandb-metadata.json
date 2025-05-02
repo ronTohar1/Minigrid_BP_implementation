@@ -1,0 +1,27 @@
+{
+  "os": "Windows-10-10.0.26100-SP0",
+  "python": "CPython 3.11.8",
+  "startedAt": "2025-04-30T13:24:09.363642Z",
+  "program": "c:\\Users\\ronto\\Teza\\Minigrid_BP_implementation\\train\\train_general_agent.py",
+  "codePath": "train\\train_general_agent.py",
+  "email": "rontohar6@gmail.com",
+  "root": "C:\\Users\\ronto\\Teza\\Minigrid_BP_implementation",
+  "host": "rontop",
+  "executable": "C:\\Users\\ronto\\Teza\\Minigrid_BP_implementation\\.venv\\Scripts\\python.exe",
+  "codePathLocal": "train\\train_general_agent.py",
+  "cpu_count": 8,
+  "cpu_count_logical": 8,
+  "disk": {
+    "/": {
+      "total": "1021821579264",
+      "used": "90256216064"
+    }
+  },
+  "memory": {
+    "total": "16727465984"
+  },
+  "cpu": {
+    "count": 8,
+    "countLogical": 8
+  }
+}
