@@ -51,7 +51,7 @@ class DoorKeyEnvBP(gym.Env):
         if use_bthreads_state:
             bp_state_shape = self.bprogram.get_current_states().shape
             self.observation_space = gym.spaces.Dict({ENV_STATE_NAME: obs_space, 
-                                                      BTHREADS_STATE_NAME: Box(low=0.0, high=1.0, shape=bp_state_shape, dtype=np.int32)})
+                                                      BTHREADS_STATE_NAME: Box(low=0, high=1, shape=bp_state_shape, dtype=np.int32)})
         else:
             self.observation_space = obs_space
 
