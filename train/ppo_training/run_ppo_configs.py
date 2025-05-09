@@ -2,6 +2,7 @@ import subprocess
 import argparse
 import os
 from dataclasses import asdict
+import numpy as np
 import tyro
 import itertools
 import random
@@ -37,28 +38,66 @@ def main():
     slow = args.slow
     num_runs = args.num_runs
     
-    param_space = {
-        "n_steps": [1024, 2048, 4096],
-        "batch_size": [64, 128],
-        "learning_rate": [1e-4, 5e-4, 1e-3],
-        "gamma": [0.99, 0.95],
-        "clip_range": [0.2, 0.3],
-        "gae_lambda": [0.95, 0.98],
-        "ent_coef": [0.0, 0.01],
-        "vf_coef": [0.5, 1.0],
-        "max_grad_norm": [0.5, 1.0],
+    # param_space = {
+    #     "n_steps": [4096],
+    #     "batch_size": [256, 512, 1024],
+    #     "learning_rate": [1e-4, 2.5e-4, 5e-4, 5e-3],
+    #     "gamma": [0.99],
+    #     "n_epochs": [2,4,7, 10],
+    #     "clip_range": [0.1, 0.13, 0.15, 0.17,0.2],
+    #     "gae_lambda": [0.95],
+    #     "ent_coef": [0.01, 0.05],
+    #     "vf_coef": [0.5],
+    #     "max_grad_norm": [0.5],
+    #     "total_timesteps": [3_000_000],
+    #     "seed": [np.random.randint(0, 10000)],
 
-        "exp_name": ['PPO_solve_custom_bp_doorkey_6x6_v3'],
-        "network_architecture": ["[128,128]", "[256,256]", "[256,128]", "[256]"],
-        "feature_extractor_final_dim": [128, 256, 512],
-        "env_id": ["MiniGrid-DoorKey-6x6-v0"],
-        "custom_bp_env": [True]
+    #     "exp_name": ['PPO_doorkey_6x6_find_best_regular_env_impala'],
+    #     "network_architecture": ["[128,128]", "[256,256]", "[256,128]", ],
+    #     "feature_extractor_final_dim": [128, 256, 512],
+    #     "env_id": ["MiniGrid-DoorKey-6x6-v0"],
+    #     "custom_bp_env": [False],
+    #     "use_bthreads_state": [False],
+        
+    # }
+
+    param_space = {
+        "n_steps": [1024],
+        "batch_size": [512],
+        "learning_rate": [1e-4],
+        "n_epochs": [10],
+        "num_envs": [16],
+        "gamma": [0.99],
+        "clip_range": [0.2],
+        "gae_lambda": [0.98],
+        "ent_coef": [0.01],
+        "vf_coef": [0.5],
+        "max_grad_norm": [1.0],
+        "seed": [np.random.randint(0, 10000)],
+        "total_timesteps": [3_000_000],
+
+        "exp_name": ['PPO_doorkey_8x8_compare_regular_env_and_bp_state_finally'],
+        # "network_architecture": ["[256,256]", "[256,128]", "[128,128]"],
+        "network_architecture": ["[256,256]"],
+        "feature_extractor_final_dim": [512],
+        "bp_hidden_layer": [256],
+        "bp_features_dim": [256],
+        "env_id": ["MiniGrid-DoorKey-8x8-v0"],
+        "custom_bp_env": [False],
+        "use_bthreads_state": [False],
+
     }
 
     for t in range(args.times):
         agent_random_configuration = {key: random.choice(values) for key, values in param_space.items()}
         agent_random_configuration2 = {key: random.choice(values) for key, values in param_space.items()}
-        agent_random_configuration2["custom_bp_env"] = not agent_random_configuration2["custom_bp_env"]
+        agent_random_configuration2["use_bthreads_state"] = True
+        agent_random_configuration2["custom_bp_env"] = True
+        agent_random_configuration2["seed"] = agent_random_configuration["seed"]
+
+        # agent_random_configuration2["use_bthreads_state"] = not agent_random_configuration2["use_bthreads_state"]
+        # agent_random_configuration2["seed"] = agent_random_configuration["seed"]
+        # agent_random_configuration2["custom_bp_env"] = not agent_random_configuration2["custom_bp_env"]
         
         print("Starting to run config\n", agent_random_configuration)
         run_config(agent_random_configuration, slow, num_runs)

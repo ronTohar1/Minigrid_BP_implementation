@@ -36,7 +36,16 @@ def train(agent, args: BaseConfiguration):
     env = make_vec_env(make_env(args), n_envs=args.num_envs, seed=args.seed)
     
 
+
+
+    features_extractor_kwargs = dict(features_dim=args.feature_extractor_final_dim)
+    if args.custom_bp_env and args.use_bthreads_state:
+        features_extractor_kwargs["bp_hidden_layer"] = args.bp_hidden_layer
+        features_extractor_kwargs["bp_features_dim"] = args.bp_features_dim
+
+
     config = asdict(args)
+    config["feature_extractor_cnn_architecture"] = str(BPMinigridFeatureExtractor(make_env(args)().observation_space,**features_extractor_kwargs))
 
     run = wandb.init(
         # mode="disabled",
@@ -47,10 +56,6 @@ def train(agent, args: BaseConfiguration):
     )
 
 
-    features_extractor_kwargs = dict(features_dim=args.feature_extractor_final_dim)
-    if args.custom_bp_env and args.use_bthreads_state:
-        features_extractor_kwargs["bp_hidden_layer"] = args.bp_hidden_layer
-        features_extractor_kwargs["bp_features_dim"] = args.bp_features_dim
 
     policy_kwargs = dict(
         features_extractor_class=BPMinigridFeatureExtractor,

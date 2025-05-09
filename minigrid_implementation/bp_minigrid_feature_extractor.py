@@ -1,3 +1,90 @@
+# from stable_baselines3.common.torch_layers import BaseFeaturesExtractor, CombinedExtractor
+# import torch
+# import torch.nn as nn
+# import torch.nn.functional as F
+
+# from stable_baselines3.common.type_aliases import TensorDict
+# import gymnasium as gym
+
+# from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
+# # BTHREADS_STATE_NAME = "bthreads_state"
+# # ENV_STATE_NAME = "env_state"
+
+# class ResidualBlock(nn.Module):
+#     def __init__(self, channels):
+#         super().__init__()
+#         self.conv1 = nn.Conv2d(channels, channels, kernel_size=3, padding=1)
+#         self.conv2 = nn.Conv2d(channels, channels, kernel_size=3, padding=1)
+#         self.relu = nn.ReLU()
+
+#     def forward(self, x):
+#         residual = x
+#         x = self.relu(self.conv1(x))
+#         x = self.conv2(x)
+#         return self.relu(x + residual)
+
+# class ImpalaBlock(nn.Module):
+#     def __init__(self, in_channels, out_channels):
+#         super().__init__()
+#         self.pool = nn.MaxPool2d(kernel_size=3, stride=2, padding=1)
+#         self.conv = nn.Conv2d(in_channels, out_channels, 3, padding=1)
+#         self.res1 = ResidualBlock(out_channels)
+#         self.res2 = ResidualBlock(out_channels)
+
+#     def forward(self, x):
+#         x = self.pool(x)
+#         x = self.conv(x)
+#         x = self.res1(x)
+#         x = self.res2(x)
+#         return x
+
+
+# class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
+#     def __init__(self, observation_space: gym.spaces.Space, features_dim: int = 512, bp_hidden_layer: int = 256, bp_features_dim=128, add_batch_norm: bool=False) -> None:
+#         # TODO we do not know features-dim here before going over all the items, so put something there. This is dirty!
+#         super().__init__(observation_space, features_dim)
+#         # I assume CxHxW images (channels first)
+#         self.observation_space = observation_space
+#         n_input_channels = observation_space.shape[0]
+
+#         c, h, w = observation_space.shape
+
+#         self.block1 = nn.Sequential(
+#             nn.Conv2d(c, 16, kernel_size=3, padding="same"),
+#             nn.ReLU(),
+#             ResidualBlock(16),
+#             ResidualBlock(16)
+#         )
+
+#         self.block2 = nn.Sequential(
+#             nn.Conv2d(16, 32, kernel_size=3, padding="same"),
+#             nn.ReLU(),
+#             ResidualBlock(32),
+#             ResidualBlock(32)
+#         )
+
+#         self.final_fc = nn.Sequential(
+#             nn.Flatten(),
+#             nn.Linear(32 * h * w, features_dim),
+#             nn.ReLU()
+#         )
+
+
+#         # Update the features dim manually
+#         self._features_dim = features_dim
+        
+
+#     def forward(self, observation: TensorDict) -> torch.Tensor:
+        
+#         observation_normalized = observation / 255.0
+#         x = self.block1(observation_normalized)
+#         x = self.block2(x)
+#         x = self.final_fc(x)
+#         return x
+
+
+
+
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor, CombinedExtractor
 import torch
 import torch.nn as nn
@@ -23,13 +110,18 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
             nn.Conv2d(n_input_channels, 64, kernel_size=3, padding="same"),
             nn.ReLU(),
             # nn.BatchNorm2d(64),
-            
             nn.Conv2d(64, 128, kernel_size=3, padding="same"),
+            nn.ReLU(),
+            
+            nn.Conv2d(128, 256, kernel_size=3, padding="same"),
             nn.ReLU(),
             # nn.BatchNorm2d(128),
 
-            nn.Conv2d(128, 256, kernel_size=3, padding="same"),
+            nn.Conv2d(256, 512, kernel_size=3, padding="same"),
             nn.ReLU(),
+
+            # nn.Conv2d(256, 512, kernel_size=3, padding="same"),
+            # nn.ReLU(),
             # nn.BatchNorm2d(256),
 
             nn.MaxPool2d(kernel_size=2),
@@ -56,7 +148,7 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
     def forward(self, observations: TensorDict) -> torch.Tensor:
         if self.is_dict:
             env_observation = observations["env_state"]
-            env_observation = env_observation / 255.0  # Normalize the image to [0, 1]
+            # env_observation = env_observation / 255.0  # Normalize the image to [0, 1]
             bp_obs = observations["bthreads_state"]
 
             env_features = self.linear(self.cnn(env_observation))
@@ -66,5 +158,5 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
             combined_features = torch.cat((env_features, bp_features), dim=1)
             return combined_features
         else:
-            observations = observations / 255.0
+            # observations = observations / 255.0
             return self.linear(self.cnn(observations))
