@@ -14,7 +14,7 @@ from minigrid_implementation.utilities import *
 
 
 @bp.thread
-def rotate_from_left(initial_orientation):
+def rotate_from_left(initial_orientation: Orientation):
     curr_orientation = initial_orientation
     horizontal_rotations_event_set = bp.EventSetList([Rotate(Orientation.LEFT), Rotate(Orientation.RIGHT)])
     while True:
@@ -24,7 +24,7 @@ def rotate_from_left(initial_orientation):
         curr_orientation = e.data["orientation"]
 
 @bp.thread
-def rotate_from_right(initial_orientation):
+def rotate_from_right(initial_orientation: Orientation):
     curr_orientation = initial_orientation
     horizontal_rotations_event_set = bp.EventSetList([Rotate(Orientation.LEFT), Rotate(Orientation.RIGHT)])
     while True:
@@ -34,7 +34,7 @@ def rotate_from_right(initial_orientation):
         curr_orientation = e.data["orientation"]
 
 @bp.thread
-def rotate_from_up(initial_orientation):
+def rotate_from_up(initial_orientation: Orientation):
     curr_orientation = initial_orientation
     vertical_rotations_event_set = bp.EventSetList([Rotate(Orientation.UP), Rotate(Orientation.DOWN)])
     while True:
@@ -44,7 +44,7 @@ def rotate_from_up(initial_orientation):
         curr_orientation = e.data["orientation"]
 
 @bp.thread
-def rotate_from_down(initial_orientation):
+def rotate_from_down(initial_orientation: Orientation):
     curr_orientation = initial_orientation
     vertical_rotations_event_set = bp.EventSetList([Rotate(Orientation.UP), Rotate(Orientation.DOWN)])
     while True:

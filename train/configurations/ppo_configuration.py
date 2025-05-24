@@ -33,4 +33,6 @@ class PPOConfiguration(BaseConfiguration):
     """Whether to use state-dependent exploration."""
     sde_sample_freq: int = -1
     """Sample frequency for state-dependent exploration (-1 disables it)."""
+    rppo: bool = False
+    """Whether to use recurrent PPO."""
 

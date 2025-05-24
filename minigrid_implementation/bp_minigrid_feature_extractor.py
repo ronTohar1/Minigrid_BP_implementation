@@ -102,29 +102,34 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
         # I assume CxHxW images (channels first)
         self.observation_space = observation_space
         self.is_dict = isinstance(observation_space, gym.spaces.Dict)
+        self.is_frame_stack = False
         if self.is_dict:
             n_input_channels = observation_space[ENV_STATE_NAME].shape[0]
         else:
             n_input_channels = observation_space.shape[0]
+            if len(observation_space.shape) > 3:
+                n_input_channels = observation_space.shape[1]
+                self.is_frame_stack = True
+            
+        conv_layer = nn.Conv2d
+        max_pool_layer = nn.MaxPool2d
+        if self.is_frame_stack:
+            conv_layer = nn.Conv3d
+            max_pool_layer = nn.MaxPool3d
         self.cnn = nn.Sequential(
-            nn.Conv2d(n_input_channels, 64, kernel_size=3, padding="same"),
+            conv_layer(n_input_channels, 64, kernel_size=3, padding="same"),
             nn.ReLU(),
-            # nn.BatchNorm2d(64),
-            nn.Conv2d(64, 128, kernel_size=3, padding="same"),
+
+            conv_layer(64, 128, kernel_size=3, padding="same"),
             nn.ReLU(),
             
-            nn.Conv2d(128, 256, kernel_size=3, padding="same"),
-            nn.ReLU(),
-            # nn.BatchNorm2d(128),
-
-            nn.Conv2d(256, 512, kernel_size=3, padding="same"),
+            conv_layer(128, 256, kernel_size=3, padding="same"),
             nn.ReLU(),
 
-            # nn.Conv2d(256, 512, kernel_size=3, padding="same"),
-            # nn.ReLU(),
-            # nn.BatchNorm2d(256),
+            conv_layer(256, 512, kernel_size=3, padding="same"),
+            nn.ReLU(),
 
-            nn.MaxPool2d(kernel_size=2),
+            max_pool_layer(kernel_size=2),
             nn.Flatten()
         )
 
@@ -133,7 +138,16 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
             if self.is_dict:
                 n_flatten = self.cnn(torch.as_tensor(observation_space[ENV_STATE_NAME].sample()[None]).float()).shape[1]
             else:
-                n_flatten = self.cnn(torch.as_tensor(observation_space.sample()[None]).float()).shape[1]
+                if self.is_frame_stack:
+                    sampled_tensor = torch.as_tensor(observation_space.sample()[None]).float()
+                    sampled_tensor = sampled_tensor.permute(0, 2, 1, 3, 4)
+                    n_flatten = self.cnn(sampled_tensor).shape[1]
+                else:
+                    n_flatten = self.cnn(torch.as_tensor(observation_space.sample()[None]).float()).shape[1]
+
+                # if self.is_frame_stack:
+                # n_flatten = self.cnn(torch.as_tensor(observation_space.sample()[None]).float()).shape[3]
+
 
         self.linear = nn.Sequential(nn.Linear(n_flatten, features_dim), nn.ReLU())
         if self.is_dict:
@@ -159,4 +173,6 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
             return combined_features
         else:
             # observations = observations / 255.0
+            if self.is_frame_stack:
+                observations = observations.permute(0, 2, 1, 3, 4)
             return self.linear(self.cnn(observations))

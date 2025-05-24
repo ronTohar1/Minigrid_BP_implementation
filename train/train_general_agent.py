@@ -14,22 +14,24 @@ from wandb.integration.sb3 import WandbCallback
 from train.configurations import *
 from minigrid_implementation.bp_minigrid_feature_extractor import BPMinigridFeatureExtractor
 
+from sb3_contrib import RecurrentPPO
+
 def train(agent, args: BaseConfiguration):
 
     print("training function initiated")
     # wandb.require("core")
     net_arch = eval(args.network_architecture)
-    agent_args = {key: value for key, value in vars(args).items() if key not in vars(BaseConfiguration).keys()}
+    agent_args = {key: value for key, value in vars(args).items() if key not in vars(BaseConfiguration).keys() and key != "rppo"}
     def make_env(args: BaseConfiguration):
         
         def make_env_func():
             if args.use_bp:
                 print("using bp")
-                return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
+                return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack)
             else:
                 if args.custom_bp_env:
-                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, use_bthreads_state=args.use_bthreads_state)
-                return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode)
+                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, use_bthreads_state=args.use_bthreads_state, frame_stack=args.frame_stack)
+                return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack)
         return make_env_func
         
     
@@ -70,7 +72,15 @@ def train(agent, args: BaseConfiguration):
     #     video_length=200,
     # )
 
-    agent = agent(args.policy if not args.custom_bp_env else "MultiInputPolicy", 
+    policy = args.policy
+    if args.use_bthreads_state:
+        policy = "MultiInputPolicy"
+    if "rppo" in vars(args).keys() and args.rppo:
+        if args.use_bthreads_state:
+            policy = "MultiInputLstmPolicy"
+        else:
+            policy = "MlpLstmPolicy"
+    agent = agent(policy, 
                 env,
                 **agent_args,
                 policy_kwargs=policy_kwargs,
@@ -96,4 +106,4 @@ def train(agent, args: BaseConfiguration):
 
 
 if __name__ == '__main__':
-    train(PPO, PPOConfiguration(custom_bp_env=True, use_bthreads_state=True))
+    train(PPO, PPOConfiguration(custom_bp_env=False, use_bthreads_state=False, frame_stack=4))

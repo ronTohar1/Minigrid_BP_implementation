@@ -25,7 +25,7 @@ def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, parti
     return env
 
 
-def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, add_general_BT=False):
+def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, add_general_BT=False, frame_stack=None):
     """create a minigrid environment with bp strategies option"""
     
     env = gym.make(env_name, max_steps=max_episode_steps, render_mode=render_mode)
@@ -36,13 +36,17 @@ def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, ad
     env = BPGymEnv(env, add_strategies=True, as_image=True, axis=2, generalBT=add_general_BT) # bp strats assume WxHxC so no need to change axis
     
     env = ChangeAxisWrapper(env) # for the feature extractor usage.
+
+    if frame_stack is not None:
+        env = FrameStack(env, frame_stack)
     return env
 
 def create_minigrid_custome_bp_env(env_name, 
                                    max_episode_steps=500, 
                                    render_mode=None, 
                                    add_general_BT=False, 
-                                   use_bthreads_state: bool = False,):
+                                   use_bthreads_state: bool = False,
+                                   frame_stack=None):
     """Create a minigrid environment that is based on a BProgram only"""
     name_parts = env_name.split("-")
     env_name = name_parts[1]
@@ -58,6 +62,9 @@ def create_minigrid_custome_bp_env(env_name,
     
     # env = ObjectsLocationWrapper(env)
     env = ChangeAxisWrapperCustomBPEnv(env) if use_bthreads_state else ChangeAxisWrapper(env)# for the feature extractor usage.
+
+    if frame_stack is not None:
+        env = FrameStack(env, frame_stack)
 
     return env
     
