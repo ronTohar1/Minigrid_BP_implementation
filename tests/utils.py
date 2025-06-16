@@ -73,13 +73,13 @@ def check_envs_same(env1, env2, num_steps_per_check=1000, seeds: List[Tuple[int,
         seeds = [(seed1, seed2)]
         print(f"Using seeds: {seeds}")
     
-    for seed1, seed2 in tqdm(seeds, desc="checking environment"):
+    # for seed1, seed2 in tqdm(seeds, desc="checking environment", leave=False):
+    for seed1, seed2 in seeds:
         are_same = check_envs_same_num_steps_for_seed(env1, env2, seed1, seed2, num_steps=num_steps_per_check, render=render)
         if not are_same:
             print(f"Environments diverged for seeds {seed1} and {seed2}.")
             return False
-    print("Environments are equivalent.")
-
+    return True
 def check_envs_same_num_steps_for_seed(env1, env2, seed1:int, seed2:int, num_steps=1000, render: bool=True):
     """
     Check if two environments are equivalent by running them for a number of steps.
@@ -92,18 +92,23 @@ def check_envs_same_num_steps_for_seed(env1, env2, seed1:int, seed2:int, num_ste
         print("problem with initial envs")
         if render:
             render_envs_side_by_side(env1, env2)
+            # find indices where obs1 != obs2
+            indices_differ = np.argwhere(obs1 != obs2)
+            print("difference in", indices_differ)
+
+
         print(obs1, obs2)
 
     curr_step = 0
     terminated1, truncated1 = False, False
     terminated2, truncated2 = False, False
-    for i in tqdm(range(num_steps), total=num_steps, leave=False):
+    for i in tqdm(range(num_steps), total=num_steps, leave=False, desc=f"Checking environments for seeds {seed1}, {seed2}"):
         if render:
             prev_img_1 = env1.render()
             prev_img_2 = env2.render()
         if (terminated1 and terminated2) or (truncated1 and truncated2):
-            env1.reset()
-            env2.reset()
+            env1.reset(seed=seed1)
+            env2.reset(seed=seed2)
             curr_step = 0
         
         action = env2.action_space.sample()
@@ -124,7 +129,6 @@ def check_envs_same_num_steps_for_seed(env1, env2, seed1:int, seed2:int, num_ste
             if not p3:
                 print(f"truncation differs, truncated1: {truncated1}, truncated2: {truncated2}")
             if not p4:
-                print("observations differ")
                 if render:
                     print("previous observations:")
                     show_images_side_by_side(prev_img_1, prev_img_2)

@@ -9,6 +9,7 @@ from minigrid_implementation.component_bthreads.map_bthreads import *
 from minigrid_implementation.component_bthreads.agent_bthreads import *
 from minigrid_implementation.component_bthreads.key_bthreads import *
 from minigrid_implementation.component_bthreads.door_bthreads import *
+from minigrid_implementation.minigrid_bp_environments.utils import *
 # from minigrid_implementation.state_bthreads.empty_env_state import EmptyEnv
 import gymnasium as gym
 
@@ -90,7 +91,7 @@ class DoorKeyEnvBP(gym.Env):
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
 
-        bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
+        bp_action = convert_action_to_bevent(action, self.agent_location, self.agent_direction)
         if bp_action is not None:
             if type(bp_action) is list:
                 success = self.bprogram.choose_valid_event_from_list(bp_action)
@@ -249,7 +250,8 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
 
     door_bthreads = get_door_bthreads(door_location, agent_orientation)
     key_bthreads = get_key_bthreads(key_location, agent_orientation)
-    map_bthreads = get_map_bthreads(env.rows, env.cols, goal_location, agent_location, interior_walls)
+    walls_bthreads = get_walls_bthreads(env.rows, env.cols, interior_locations=interior_walls)
+    map_bthreads = get_map_bthreads(goal_location=goal_location, start_location=agent_location)
     agent_bthreads = get_agent_bthreads(agent_orientation)
     
     # empty_state = EmptyEnv((map_size-2, map_size-2), (1,1), initial_orientation, rows, cols)
@@ -257,6 +259,7 @@ def get_doorkey_bp_program(env: DoorKeyEnvBP):
     
     bprogram = bp.BProgram(
                 bthreads= map_bthreads + 
+                walls_bthreads +
                 agent_bthreads +
                 door_bthreads  + 
                 key_bthreads   +
@@ -309,14 +312,14 @@ def door_state_updater(env: DoorKeyEnvBP):
         else:
             env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=False, is_locked=is_locked))
 
-@bp.thread
-def doorkey_env_requester(rows, cols):
-    all_move_events = [Move(i,j) for i in range(rows) for j in range(cols)]
-    all_rotate_events = [Rotate(orientation) for orientation in orientations_ordered]
-    all_open_events = [Open(i,j) for i in range(rows) for j in range(cols)]
-    all_close_events = [Close(i,j) for i in range(rows) for j in range(cols)]
-    all_pickup_events = [Pickup(i,j) for i in range(rows) for j in range(cols)]
-    all_drop_events = [Drop(i,j) for i in range(rows) for j in range(cols)]
-    all_events = all_move_events + all_rotate_events + all_open_events + all_close_events + all_pickup_events + all_drop_events
-    while True:
-        e = yield bp.sync(request=all_events)
+# @bp.thread
+# def doorkey_env_requester(rows, cols):
+#     all_move_events = [Move(i,j) for i in range(rows) for j in range(cols)]
+#     all_rotate_events = [Rotate(orientation) for orientation in orientations_ordered]
+#     all_open_events = [Open(i,j) for i in range(rows) for j in range(cols)]
+#     all_close_events = [Close(i,j) for i in range(rows) for j in range(cols)]
+#     all_pickup_events = [Pickup(i,j) for i in range(rows) for j in range(cols)]
+#     all_drop_events = [Drop(i,j) for i in range(rows) for j in range(cols)]
+#     all_events = all_move_events + all_rotate_events + all_open_events + all_close_events + all_pickup_events + all_drop_events
+#     while True:
+#         e = yield bp.sync(request=all_events)

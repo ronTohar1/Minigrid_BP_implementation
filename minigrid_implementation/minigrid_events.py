@@ -1,3 +1,4 @@
+from typing import List, Union
 import bppy as bp
 from minigrid_implementation.utilities import ACTIONS, ACTIONS_INDICES, get_forward_location, Orientation
 
@@ -54,7 +55,9 @@ class ExternalEvent(bp.BEvent):
 
 
 orientations_ordered = [Orientation.UP, Orientation.RIGHT, Orientation.DOWN, Orientation.LEFT]
-def convert_action_to_bp_action(action: int, current_location, current_orientation: Orientation):
+def convert_action_to_bevent(action: int, current_location, current_orientation: Orientation) -> Union[bp.BEvent, List[bp.BEvent]]:
+    """ Converts an action index to a BP event.
+    """
     if action not in ACTIONS_INDICES:
         raise Exception("Unknown action", action)
 

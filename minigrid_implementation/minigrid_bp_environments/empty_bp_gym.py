@@ -57,7 +57,7 @@ class EmptyEnvBP(gym.Env):
     def step(self, action: int):
         if action not in ACTIONS.values():
             raise ValueError(f"Invalid action {action}")
-        bp_action = convert_action_to_bp_action(action, self.agent_location, self.agent_direction)
+        bp_action = convert_action_to_bevent(action, self.agent_location, self.agent_direction)
         if type(bp_action) is list:
             self.bprogram.choose_valid_event_from_list(bp_action)
         else:

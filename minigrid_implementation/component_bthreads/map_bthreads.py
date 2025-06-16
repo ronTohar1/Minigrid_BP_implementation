@@ -19,21 +19,21 @@ def goal(i,j):
     yield bp.sync(waitFor=Move(i,j), block=Drop(i,j), state=0)
     yield bp.sync(block=bp.All(), terminated=True, truncated=False, state=1)  # reached goal - terminate the program with a reward
 
-def get_walls_bthreads(rows, cols, interior_locations=None):
-    if rows != cols:
-        raise Exception("Rows and columns should be the same for now")
-    height, width = rows, cols
-    if interior_locations is None:
-        interior_locations = []
-    walls =  [wall(x,y) for (x,y) in interior_locations] 
-    walls += [wall(x, 0) for x in range(width)] 
-    walls += [wall(x, height-1) for x in range(width)] 
-    walls += [wall(0, y) for y in range(height)] 
-    walls += [wall(width-1, y) for y in range(height)]
-    return walls
+# def get_walls_bthreads(rows, cols, interior_locations=None):
+#     if rows != cols:
+#         raise Exception("Rows and columns should be the same for now")
+#     height, width = rows, cols
+#     if interior_locations is None:
+#         interior_locations = []
+#     walls =  [wall(x,y) for (x,y) in interior_locations] 
+#     walls += [wall(x, 0) for x in range(width)] 
+#     walls += [wall(x, height-1) for x in range(width)] 
+#     walls += [wall(0, y) for y in range(height)] 
+#     walls += [wall(width-1, y) for y in range(height)]
+#     return walls
 
-def get_map_bthreads(rows, cols, goal_location, start_location, interior_locations=None):
-    if rows != cols:
-        raise Exception("Rows and columns should be the same for now")
-    walls = get_walls_bthreads(rows, cols, interior_locations)
-    return walls + [goal(*goal_location), start(*start_location)]
+# def get_map_bthreads(rows, cols, goal_location, start_location, interior_locations=None):
+#     if rows != cols:
+#         raise Exception("Rows and columns should be the same for now")
+#     walls = get_walls_bthreads(rows, cols, interior_locations)
+#     return walls + [goal(*goal_location), start(*start_location)]
