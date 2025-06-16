@@ -1,3 +1,4 @@
+from typing import Callable
 import bppy as bp
 from bppy.gym import *
 import numpy as np
@@ -25,12 +26,16 @@ from minigrid_implementation.bp_wrapper_new import BPwrapper
 from time import time
 
 from dataclasses import dataclass
+
+from pprint import pprint
+
+
 @dataclass
-class map_arguments:
+class MapArguments:
     rows: int
     cols: int
-    goal_location: tuple = None
     max_steps: int = 100
+    goal_location: tuple = None
     key_location: tuple = None
     door_location: tuple = None
     agent_location: tuple = None
@@ -59,78 +64,91 @@ class map_arguments:
 
 class BPMinigridBaseEnv(gym.Env):
     def __init__(self, 
-                 get_bthreads_func: callable,
+                 get_bthreads_func: Callable[[], bp.BProgram],
                  rows=5, 
                  cols=5,
-                 goal_location: tuple = None,
                  has_goal: bool = True,
                  has_door: bool = True,
-                 has_key: bool = True,
+                 has_object: bool = True,
                  max_steps=100, 
                  use_bthreads_state: bool = False):
         super().__init__()
-        if has_goal and goal_location is None:
-            self.goal_location = goal_location if goal_location else (rows-2, cols-2)
-        else:
-            self.goal_location = None
 
         self.has_goal = has_goal
         self.has_door = has_door
-        self.has_key = has_key
+        self.has_object = has_object
         
-        self.map_args = map_arguments(rows=rows, 
+        self._map_args = MapArguments(rows=rows, 
                                       cols=cols, 
-                                      goal_location=goal_location, 
                                       max_steps=max_steps)
-
+        self._called_reset = False
+        
         self.use_bthreads_state = use_bthreads_state
 
         self.action_space = Discrete(7)
 
-        self._called_reset = False
         self.step_count = 0
 
-        
-        self.reset(bthreads_func=get_bthreads_func)
+        self.get_bthreads_func = get_bthreads_func
+        self.bp_wrapper = BPwrapperMinigrid()
+
+        self.reset()
+
         obs_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
         if use_bthreads_state:
-            bp_state_shape = self.bprogram.get_current_states().shape
+            bp_state_shape = self.bp_wrapper.get_current_states().shape
             self.observation_space = gym.spaces.Dict({ENV_STATE_NAME: obs_space, 
                                                       BTHREADS_STATE_NAME: Box(low=0, high=1, shape=bp_state_shape, dtype=np.int32)})
         else:
             self.observation_space = obs_space
 
-        self.bprogram = None
+
+    def init_map_args(self):
+        """ Initializes the map arguments for the environment."""
+        self._map_args.agent_location = self.agent_location
+        self._map_args.agent_direction = self.agent_direction
+
+        self._map_args.goal_location = self.goal_location if self.has_goal else None
+        self._map_args.key_location = self.key_location if self.has_door else None
+        self._map_args.door_location = self.door_location if self.has_door else None
+    
+    @property
+    def map_args(self) -> MapArguments:
+        return self._map_args
+    
+    def __getattr__(self, name):
+    # Only called if attribute is not found normally
+        if hasattr(self._map_args, name):
+            return getattr(self._map_args, name)
+        raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
+    
+    def __setattr__(self, name, value):
+        # First try to set known attributes normally
+        if name in self.__dict__ or name in getattr(type(self), '__annotations__', {}):
+            super().__setattr__(name, value)
+        elif '_map_args' in self.__dict__ and hasattr(self._map_args, name):
+            setattr(self._map_args, name, value)
+        else:
+            super().__setattr__(name, value)
 
     def reset(self, seed=None, options=None, **kwargs):
         if seed is None:
-            seed = random.randint(0, 2**31 - 1)
+            seed = 50
         super().reset(seed=seed, options=options)
-
-        self._called_reset = True
-        self.agent_direction = None
-        self.agent_location = None
-        self.step_count = 0
-
+        self._called_reset = True 
         self.initialize_grid()
-
-        bthreads_func = kwargs.get('bthreads_func')
-        if bthreads_func is None:
-            raise ValueError("bthreads_func must be provided in kwargs")
-
-        bprogram_instance = bthreads_func(self)
-
-        self.bprogram = BPwrapperMinigrid()
-        self.bprogram.reset(bprogram_instance)
+        self.init_map_args()
+        self.step_count = 0
+        self.bp_wrapper.reset(self.get_bthreads_func(self))
 
         # This should be for the starting move.
-        self.bprogram.advance_randomly() 
+        self.bp_wrapper.advance_randomly() 
 
         return self._get_observation(), {}
 
     def step(self, action: int):
-        if not self._called_reset:
-            raise Exception("Cannot call step before calling reset")
+        # if not self._called_reset:
+            # raise Exception("Cannot call step before calling reset")
         # start_time = time()
         self.step_count += 1
         if action not in ACTIONS.values():
@@ -138,7 +156,7 @@ class BPMinigridBaseEnv(gym.Env):
 
         self._apply_action(action)
         reward = 0
-        terminated, truncated = self.bprogram.is_terminated(), self._is_truncated()
+        terminated, truncated = self.bp_wrapper.is_terminated(), self._is_truncated()
         info = {}
 
         if terminated:
@@ -155,9 +173,9 @@ class BPMinigridBaseEnv(gym.Env):
         """
         bevent = convert_action_to_bevent(action, self.agent_location, self.agent_direction)
         if type(bevent) is list:
-            success = self.bprogram.choose_valid_event_from_list(bevent)
+            success = self.bp_wrapper.choose_valid_event_from_list(bevent)
         else:
-            success = self.bprogram.choose_event(bevent) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
+            success = self.bp_wrapper.choose_event(bevent) # choose one event, no need for super step because there are no requests that matter in the environment defining bthreads
         return success
     
     def _calculate_final_reward(self):
@@ -175,11 +193,13 @@ class BPMinigridBaseEnv(gym.Env):
         """ Initializes the grid with walls, agent, goal, door, and key.
         The grid is used for encoding and decoding the environment state. (like minigrid does)"""
         height, width = self.rows, self.cols
+        self.agent_location = None # Very important to reset this before placing the agent, so that the random seed will stay the same (you can look at place_obj_with_limit and understand that we check if this is None, and if it is not there is a problem.... because it is like the previous agent location is taken)
 
-        self.grid = Grid(self.cols, self.rows)
+        self.grid = Grid(width, height)
         self.grid.wall_rect(0,0,self.cols, self.rows)
         
         if self.has_goal:
+            self.goal_location = (self.cols - 2, self.rows - 2)
             self.grid.set(*self.goal_location, Goal())
 
         if self.has_door:
@@ -196,7 +216,6 @@ class BPMinigridBaseEnv(gym.Env):
             # Place a door in the wall
             doorIdx = self._rand_int(1, height - 2)
             self.door_location = self.put_obj(self.split_idx, doorIdx, Door("yellow", is_locked=True, is_open=False))
-
             # Place a yellow key on the left side
             self.key_location = self.place_obj_with_limit(obj=Key("yellow"), top=(0, 0), size=(self.split_idx, height))
     
@@ -236,7 +255,7 @@ class BPMinigridBaseEnv(gym.Env):
             y
         )
 
-    def update_agent_location(self, x, y):
+    def update_agent_location(self, x, y): 
         self.agent_location = np.array((x, y))
     
     def update_agent_direction(self, new_direction:Orientation):
@@ -249,7 +268,7 @@ class BPMinigridBaseEnv(gym.Env):
     def _get_observation(self):
         env_state = self._get_env_state()
         if self.use_bthreads_state:
-            bp_state = self.bprogram.get_current_states()
+            bp_state = self.bp_wrapper.get_current_states()
             state = {ENV_STATE_NAME: env_state, BTHREADS_STATE_NAME: bp_state}
         else:
             state = env_state
@@ -268,109 +287,3 @@ class BPMinigridBaseEnv(gym.Env):
         if self._called_reset is None:
             raise Exception("Cannot render before environment reset")
         return self.grid.render(TILE_PIXELS, self.agent_location, DIR_TO_INT[self.agent_direction])
-
-
-def get_key_bthreads(key_location, initial_orientation):
-    key_bthread=[
-                 key(*key_location), 
-                 key_drop_pickup_alternate(), 
-                 key_picked_up(*key_location), 
-                 key_pickup_only(*key_location), 
-                 key_pickup_if_infront(*key_location, initial_orientation)
-                ]
-    return key_bthread
-    
-def get_door_bthreads(door_location, initial_orientation):
-    door_bthread=[
-                   door(*door_location), 
-                  door_at(*door_location), 
-                  door_alternate_open_close(*door_location), 
-                  door_open_if_infront(*door_location, initial_orientation),
-                  door_open_with_key(*door_location)
-                ]
-    return door_bthread
-
-
-def get_doorkey_bp_program(env: DoorKeyEnvBP):
-    key_location = env.key_location
-    agent_location = env.agent_location
-    agent_orientation = env.agent_direction
-    goal_location = env.goal_location 
-    door_location = env.door_location
-
-    interior_walls = [(env.split_idx, y) for y in range(env.rows) if y != door_location[1]] # all walls except the door location
-
-
-    door_bthreads = get_door_bthreads(door_location, agent_orientation)
-    key_bthreads = get_key_bthreads(key_location, agent_orientation)
-    map_bthreads = get_map_bthreads(env.rows, env.cols, goal_location, agent_location, interior_walls)
-    agent_bthreads = get_agent_bthreads(agent_orientation)
-    
-    # empty_state = EmptyEnv((map_size-2, map_size-2), (1,1), initial_orientation, rows, cols)
-
-    
-    bprogram = bp.BProgram(
-                bthreads= map_bthreads + 
-                agent_bthreads +
-                door_bthreads  + 
-                key_bthreads   +
-                [agent_location_updater(env), agent_orientation_updater(env)]+
-                [key_place_updater(env)]+
-                [door_state_updater(env)] 
-                # + [doorkey_env_requester(env.rows, env.cols)]
-                ,
-                # event_selection_strategy=bp.SimpleEventSelectionStrategy(),
-                event_selection_strategy=MinigridCustomeESS(),
-                # listener=bp.PrintBProgramRunnerListener()
-                )
-    
-    return bprogram
-    
-
-
-@bp.thread
-def agent_location_updater(env: BPMinigridBaseEnv):
-    while True:
-        e = yield bp.sync(waitFor=move_event)
-        env.update_agent_location(e.data["i"], e.data["j"])
-
-@bp.thread
-def agent_orientation_updater(env: BPMinigridBaseEnv):
-    while True:
-        e = yield bp.sync(waitFor=rotate_event)
-        env.update_agent_direction(e.data["orientation"])
-
-@bp.thread
-def key_place_updater(env: BPMinigridBaseEnv):
-    while True:
-        e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
-        if e in drop_event:
-            env.grid.set(e.data["i"], e.data["j"], Key("yellow"))
-            env.update_key_location(e.data["i"], e.data["j"])
-        else:
-            env.grid.set(e.data["i"], e.data["j"], None)
-            env.update_key_location(-1,-1)
-
-
-@bp.thread
-def door_state_updater(env: BPMinigridBaseEnv):
-    is_locked = True
-    while True:
-        e = yield bp.sync(waitFor=bp.EventSetList([open_event, close_event]))
-        if e in open_event:
-            is_locked = False
-            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=True, is_locked=is_locked))
-        else:
-            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=False, is_locked=is_locked))
-
-# @bp.thread
-# def doorkey_env_requester(rows, cols):
-#     all_move_events = [Move(i,j) for i in range(rows) for j in range(cols)]
-#     all_rotate_events = [Rotate(orientation) for orientation in orientations_ordered]
-#     all_open_events = [Open(i,j) for i in range(rows) for j in range(cols)]
-#     all_close_events = [Close(i,j) for i in range(rows) for j in range(cols)]
-#     all_pickup_events = [Pickup(i,j) for i in range(rows) for j in range(cols)]
-#     all_drop_events = [Drop(i,j) for i in range(rows) for j in range(cols)]
-#     all_events = all_move_events + all_rotate_events + all_open_events + all_close_events + all_pickup_events + all_drop_events
-#     while True:
-#         e = yield bp.sync(request=all_events)

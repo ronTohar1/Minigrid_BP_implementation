@@ -19,6 +19,12 @@ def goal(i,j):
     yield bp.sync(waitFor=Move(i,j), block=Drop(i,j), state=0)
     yield bp.sync(block=bp.All(), terminated=True, truncated=False, state=1)  # reached goal - terminate the program with a reward
 
+# b-thread for terminating when door is open
+@bp.thread
+def terminate_when_door_open(i,j):
+    e = yield bp.sync(waitFor=Open(i,j), state=BTHREAD_IGNORE_STATE)
+    yield bp.sync(block=bp.All(), terminated=True, truncated=False, state=BTHREAD_IGNORE_STATE )  # door is open - terminate the program with a reward
+
 # def get_walls_bthreads(rows, cols, interior_locations=None):
 #     if rows != cols:
 #         raise Exception("Rows and columns should be the same for now")
