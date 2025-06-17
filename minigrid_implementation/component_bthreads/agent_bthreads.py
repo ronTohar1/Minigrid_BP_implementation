@@ -3,7 +3,7 @@ from minigrid_implementation.minigrid_events import *
 from minigrid_implementation.utilities import *
 
 # Can rotate only 90 degrees
-@bp.thread
+# @bp.thread
 # def rotate_90_deg_only(initial_orientation):
 #     curr_orientation = initial_orientation
 #     while True:
@@ -71,17 +71,12 @@ def move_forward_only(initial_orientation):
         if e in move_event:
             location = [e.data["i"], e.data["j"]]
 
-# def get_agent_bthreads(initial_orientation):
-#     return [rotate_90_deg_only(initial_orientation), 
-#             move_forward_only(initial_orientation), 
-#             rotate_from_left(initial_orientation)
-#             ]
-
-def get_agent_bthreads(initial_orientation):
-    return [rotate_from_up(initial_orientation),
-            rotate_from_down(initial_orientation),
-            rotate_from_left(initial_orientation),
-            rotate_from_right(initial_orientation), 
-            move_forward_only(initial_orientation), 
-            rotate_from_left(initial_orientation)
-            ]
+# agent is able to drop and pick object alternately only
+@bp.thread
+def agent_pickup_drop_alternate():
+    """
+    B-thread that alternates between picking up and dropping objects.
+    """
+    while True:
+        e = yield bp.sync(waitFor=pickup_event, block=drop_event, state=0)
+        yield bp.sync(waitFor=drop_event, block=pickup_event, state=1)

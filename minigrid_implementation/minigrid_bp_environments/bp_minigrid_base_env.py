@@ -22,7 +22,6 @@ from minigrid.core.world_object import Goal, Door, Key
 
 from gymnasium.spaces import Box, Discrete
 
-from minigrid_implementation.bp_wrapper_new import BPwrapper
 from time import time
 
 from dataclasses import dataclass
@@ -149,6 +148,8 @@ class BPMinigridBaseEnv(gym.Env):
         else:
             self.initialize_grid()
         self.init_map_args()
+        self.objects_initial_locations = [self.key_location]
+
         self.step_count = 0
         self.bp_wrapper.reset(self.get_bthreads_func(self))
 

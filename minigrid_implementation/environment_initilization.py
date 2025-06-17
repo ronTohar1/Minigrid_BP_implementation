@@ -6,8 +6,6 @@ import gymnasium as gym
 from minigrid.core.constants import OBJECT_TO_IDX
 from gymnasium.wrappers.frame_stack import FrameStack
 from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
-from minigrid_implementation.minigrid_bp_environments.empty_bp_gym import EmptyEnvBP
-from minigrid_implementation.minigrid_bp_environments.doorkey_bp_gym import DoorKeyEnvBP
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_environments import *
 from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
 
@@ -56,13 +54,13 @@ def create_minigrid_custome_bp_env(env_name,
     # if env_size[0] != env_size[1]:
     #     raise Exception("Currently only square envs are supported")
     if env_name == "Empty":
-        env = EmptyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
+        env = EmptyBPEnv(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
     elif env_name == "DoorKey":
         env = DoorKeyBPEnv(size=env_size, max_steps=max_episode_steps)
     elif env_name == "Unlock":
         env = UnlockBPEnv(max_steps=max_episode_steps)
     else:
-        raise Exception("Currently only Empty and DoorKey envs are supported")
+        raise Exception(f"Currently {env_name} is not supported")
     
     # env = ObjectsLocationWrapper(env)
     env = ChangeAxisWrapperCustomBPEnv(env) if use_bthreads_state else ChangeAxisWrapper(env)# for the feature extractor usage.

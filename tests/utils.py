@@ -242,6 +242,7 @@ def check_envs_same(env1: MiniGridEnv, env2: BPMinigridBaseEnv, num_steps=1000, 
                 if render:
                     print("previous observations:")
                     show_images_side_by_side(prev_img_1, prev_img_2)
+                    print("action taken:", ACTIONS_INDICES[action])
                     print("current observations:")
                     render_envs_side_by_side(env1, env2)
             print("Assertion error at step", curr_step)

@@ -9,6 +9,7 @@ from minigrid_implementation.component_bthreads.map_bthreads import *
 from minigrid_implementation.component_bthreads.agent_bthreads import *
 from minigrid_implementation.component_bthreads.key_bthreads import *
 from minigrid_implementation.component_bthreads.door_bthreads import *
+from minigrid_implementation.component_bthreads.object_bthreads import *
 # from minigrid_implementation.state_bthreads.empty_env_state import EmptyEnv
 import gymnasium as gym
 
@@ -21,21 +22,22 @@ from minigrid.core.grid import Grid
 from minigrid.core.world_object import Goal, Door, Key
 
 from gymnasium.spaces import Box, Discrete
-
-from minigrid_implementation.bp_wrapper_new import BPwrapper
+from minigrid_implementation.minigrid_events import ObjectTypes
 from time import time
 
 
 def get_key_bthreads(key_location, initial_orientation):
-    key_bthread=[
-                 key(*key_location), 
-                 key_drop_pickup_alternate(), 
-                 key_picked_up(*key_location), 
-                 key_pickup_only(*key_location), 
-                 key_pickup_if_infront(*key_location, initial_orientation)
-                ]
-    return key_bthread
+    return get_object_bthreads(key_location, initial_orientation, ObjectTypes.KEY.value)
     
+def get_object_bthreads(object_location, initial_orientation, object_type):
+    i,j = object_location
+    object_bthread=[
+                 object_drop_pickup_alternate(object_type), 
+                 object_pickup_if_infront(i,j, initial_orientation),
+                 object_at(i,j, object_type)
+                ]
+    return object_bthread
+
 def get_door_bthreads(door_location, initial_orientation):
     door_bthread=[
                    door(*door_location), 
@@ -59,12 +61,20 @@ def get_walls_bthreads(rows, cols, interior_locations=None):
     walls += [wall(width-1, y) for y in range(height)]
     return walls
 
-def get_map_bthreads( start_location=None, goal_location=None):
+def get_map_bthreads(rows, cols, objects_locations: List[Tuple[int,int]], locations_to_exclude: List[Tuple[int,int]] ,start_location, goal_location=None):
     bthreads = []
     if goal_location is not None:
         bthreads.append(goal(*goal_location))
-    if start_location is not None:
-        bthreads.append(start(*start_location))
+    bthreads.append(start(*start_location))
+    locations_to_exclude = set(locations_to_exclude) if locations_to_exclude is not None else []
+    for x in range(cols):
+        for y in range(rows):
+            if (x,y) in locations_to_exclude: # walls and non objects like a door
+                continue
+            if (x,y) not in objects_locations:
+                bthreads.append(cell(x, y, False))
+            else:
+                bthreads.append(cell(x, y, True))
     return bthreads
 
 
@@ -74,7 +84,8 @@ def get_agent_bthreads(initial_orientation):
             rotate_from_left(initial_orientation),
             rotate_from_right(initial_orientation), 
             move_forward_only(initial_orientation), 
-            rotate_from_left(initial_orientation)
+            rotate_from_left(initial_orientation),
+            agent_pickup_drop_alternate(),
             ]
 
 @bp.thread
@@ -92,7 +103,7 @@ def agent_orientation_updater(env: BPMinigridBaseEnv):
 @bp.thread
 def key_place_updater(env: BPMinigridBaseEnv):
     while True:
-        e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
+        e = yield bp.sync(waitFor=bp.EventSetList([pickup_object_events(ObjectTypes.KEY.value), drop_object_events(ObjectTypes.KEY.value)]))
         if e in drop_event:
             env.update_key_location((e.data["i"], e.data["j"]))
         else:
@@ -138,7 +149,12 @@ def get_doorkey_bp_program(env: BPMinigridBaseEnv):
 
     door_bthreads = get_door_bthreads(door_location, agent_orientation)
     key_bthreads = get_key_bthreads(key_location, agent_orientation)
-    map_bthreads = get_map_bthreads(start_location=agent_location, goal_location=goal_location)
+    map_bthreads = get_map_bthreads(env.rows, 
+                                    env.cols, 
+                                    objects_locations=env.objects_initial_locations, 
+                                    locations_to_exclude=interior_walls + [door_location],
+                                    start_location=agent_location, 
+                                    goal_location=goal_location)
     walls_bthreads = get_walls_bthreads(env.rows, env.cols, interior_locations=interior_walls)
     agent_bthreads = get_agent_bthreads(agent_orientation)
     
@@ -185,7 +201,11 @@ def get_unlock_bp_program(env: BPMinigridBaseEnv):
 
     door_bthreads = get_door_bthreads(door_location, agent_orientation)
     key_bthreads = get_key_bthreads(key_location, agent_orientation)
-    map_bthreads = get_map_bthreads(start_location=agent_location)
+    map_bthreads = get_map_bthreads(env.rows, 
+                                    env.cols, 
+                                    objects_locations=env.objects_initial_locations, 
+                                    locations_to_exclude=interior_walls + [door_location] ,
+                                    start_location=agent_location)
     walls_bthreads = get_walls_bthreads(env.rows, env.cols, interior_locations=interior_walls)
     agent_bthreads = get_agent_bthreads(agent_orientation)
     
@@ -217,7 +237,7 @@ def get_empty_env_bprogram(env: BPMinigridBaseEnv):
 
     walls_bthreads = get_walls_bthreads(env.rows, env.cols)
     agent_bthreads = get_agent_bthreads(agent_orientation)
-    map_bthreads = get_map_bthreads(start_location=agent_location, goal_location=goal_location)
+    map_bthreads = get_map_bthreads(env.rows, env.cols, objects_locations=[], locations_to_exclude=[], start_location=agent_location, goal_location=goal_location)
 
     
     bprogram = bp.BProgram(

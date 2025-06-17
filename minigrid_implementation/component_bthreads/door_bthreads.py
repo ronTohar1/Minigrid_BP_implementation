@@ -6,8 +6,8 @@ from minigrid_implementation.utilities import *
 @bp.thread
 def door(i,j):
     while True:
-        yield bp.sync(block=bp.EventSetList([Move(i, j), Drop(i,j)]), waitFor=Open(i,j), state=0) 
-        yield bp.sync(waitFor=Close(i,j), block=bp.EventSetList([Drop(i,j)]), state=1)
+        yield bp.sync(block=bp.EventSetList([Move(i, j), drop_at_events(i,j), pickup_at_events(i,j)]), waitFor=Open(i,j), state=0) 
+        yield bp.sync(waitFor=Close(i,j), block=bp.EventSetList([drop_at_events(i,j), pickup_at_events(i,j)]), state=1)
 
 # bthread for allowing open and closing of a door only at the actual door location
 @bp.thread
@@ -17,7 +17,6 @@ def door_at(i, j):
     yield bp.sync(block=bp.EventSetList([open_door_at_other_locations_event_set, 
                                          close_door_at_other_locations_event_set]), state=BTHREAD_IGNORE_STATE)
 
-# TODO: Fix it because of the new rotate event
 # # bthread for allowing opening a door only if we are facing it directly
 @bp.thread
 def door_open_if_infront(i,j,initial_orientation):
@@ -35,7 +34,7 @@ def door_open_if_infront(i,j,initial_orientation):
         if all(forward_location == door_location):
             e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event]), state=1) # no block as we are infront of door
         else:
-            e = yield bp.sync(block=bp.EventSetList([Open(*door_location), Close(*door_location)]),
+            e = yield bp.sync(block=bp.EventSetList([Open(i,j), Close(i,j)]),
                                 waitFor=bp.EventSetList([move_event, rotate_event]), state=2) # not infront of door
 
 
@@ -44,7 +43,7 @@ def door_open_if_infront(i,j,initial_orientation):
 @bp.thread
 def door_open_with_key(i, j):
     while True:
-        yield bp.sync(block=Open(i, j), waitFor=pickup_event, state=0)  
+        yield bp.sync(block=Open(i, j), waitFor=pickup_object_events("key"), state=0)  
         e = yield bp.sync(waitFor=bp.EventSetList([drop_event, Open(i, j)]), state=1)
         if e == Open(i, j):
             return
