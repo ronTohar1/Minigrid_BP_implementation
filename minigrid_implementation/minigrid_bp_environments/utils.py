@@ -13,7 +13,7 @@ from minigrid_implementation.component_bthreads.door_bthreads import *
 import gymnasium as gym
 
 from minigrid_implementation.custome_ess import MinigridCustomeESS
-from minigrid_implementation.minigrid_bp_environments.bp_minigrid_env import BPMinigridBaseEnv
+from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPMinigridBaseEnv
 from minigrid_implementation.minigrid_events import agent_actions_event_set
 from minigrid_implementation.utilities import *
 from minigrid_implementation.minigrid_constants import *
@@ -94,7 +94,7 @@ def key_place_updater(env: BPMinigridBaseEnv):
     while True:
         e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
         if e in drop_event:
-            env.grid.set(e.data["i"], e.data["j"], Key("yellow"))
+            env.grid.set(e.data["i"], e.data["j"], Key(env.key_color))
             env.update_key_location(e.data["i"], e.data["j"])
         else:
             env.grid.set(e.data["i"], e.data["j"], None)
@@ -108,9 +108,9 @@ def door_state_updater(env: BPMinigridBaseEnv):
         e = yield bp.sync(waitFor=bp.EventSetList([open_event, close_event]))
         if e in open_event:
             is_locked = False
-            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=True, is_locked=is_locked))
+            env.grid.set(e.data["i"], e.data["j"], Door(env.door_color, is_open=True, is_locked=is_locked))
         else:
-            env.grid.set(e.data["i"], e.data["j"], Door("yellow", is_open=False, is_locked=is_locked))
+            env.grid.set(e.data["i"], e.data["j"], Door(env.door_color, is_open=False, is_locked=is_locked))
 
 
 

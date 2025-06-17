@@ -4,7 +4,9 @@ from matplotlib import pyplot as plt
 import numpy as np
 from tqdm import tqdm
 
-from minigrid_implementation.utilities import ACTIONS_INDICES
+from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPMinigridBaseEnv, MapArguments
+from minigrid_implementation.utilities import ACTIONS_INDICES, INT_TO_DIR
+from minigrid.minigrid_env import MiniGridEnv
 
 def measure_time_for_steps(env, num_steps=5000):
     terminated, truncated = False, False
@@ -20,7 +22,7 @@ def measure_time_for_steps(env, num_steps=5000):
     time_took = time() - start_time
     return time_took
 
-def compare_envs(env1, env2, num_steps=5000):
+def compare_envs_times(env1, env2, num_steps=5000):
     time1 = measure_time_for_steps(env1, num_steps)
     time2 = measure_time_for_steps(env2, num_steps)
     print(f"Time taken for {num_steps} steps in env1: {time1:.2f} seconds")
@@ -55,6 +57,38 @@ def find_same_starting_position_seed(env, obs, num_steps=10000):
         if np.all(obs == obs2):
             return y
     return -1
+
+def extract_map_args_from_minigrid_env(env: MiniGridEnv) -> MapArguments:
+    """
+    Extract map arguments from a MiniGrid environment.
+    Returns a tuple containing the grid size, number of objects, and number of agents.
+    """
+    if not isinstance(env.unwrapped, MiniGridEnv):
+        raise ValueError("The environment must be an instance of MiniGridEnv", env.__class__.__name__)
+    
+    agent_location = env.agent_pos
+    agent_direction = INT_TO_DIR[env.agent_dir]
+    object_locations = [(i, j, e) for i in range(env.grid.width) for j in range(env.grid.height) if (e := env.grid.get(i, j)) is not None and e.type != 'wall']
+    key_location = [(i, j) for i, j, e in object_locations if e.type == 'key'][0] # assuming there is only one key
+    key_color = env.grid.get(key_location[0], key_location[1]).color
+    door_location = [(i, j) for i, j, e in object_locations if e.type == 'door'][0] # assuming there is only one door
+    door_color = env.grid.get(door_location[0], door_location[1]).color
+    rows, cols = env.grid.height, env.grid.width
+
+    env_map_args = MapArguments(
+                                rows=rows,
+                                cols=cols,
+                                agent_direction=agent_direction,
+                                agent_location=agent_location,
+                                key_location=key_location,
+                                door_location=door_location,
+                                split_idx=door_location[0],
+                                key_color=key_color,
+                                door_color=door_color,
+                            )
+    
+    return env_map_args
+    
 
 def check_envs_same(env1, env2, num_steps_per_check=1000, seeds: List[Tuple[int,int]]=None, render: bool=True):
     """
@@ -109,6 +143,70 @@ def check_envs_same_num_steps_for_seed(env1, env2, seed1:int, seed2:int, num_ste
         if (terminated1 and terminated2) or (truncated1 and truncated2):
             env1.reset(seed=seed1)
             env2.reset(seed=seed2)
+            curr_step = 0
+        
+        action = env2.action_space.sample()
+        curr_step += 1
+
+        obs1, reward1, terminated1, truncated1, info1 = env1.step(action)
+        obs2, reward2, terminated2, truncated2, info2 =  env2.step(action)
+        p1 = reward1 == reward2
+        p2 = terminated1 == terminated2
+        p3 =  truncated1 == truncated2
+        p4 = np.all(obs1 == obs2) 
+        if not (p1 and p2 and p3 and p4):
+            print("problem is:")
+            if not p1:
+                print(f"rewards differ, reward1: {reward1}, reward2: {reward2}")
+            if not p2:
+                print(f"termination differs, terminated1: {terminated1}, terminated2: {terminated2}")
+            if not p3:
+                print(f"truncation differs, truncated1: {truncated1}, truncated2: {truncated2}")
+            if not p4:
+                if render:
+                    print("previous observations:")
+                    show_images_side_by_side(prev_img_1, prev_img_2)
+                    print("current observations:")
+                    render_envs_side_by_side(env1, env2)
+            print("Assertion error at step", curr_step)
+            print("last action", ACTIONS_INDICES[action])
+            # print("env1 is at", env1.agent_location)
+            # print("env1 dir at", env1.agent_direction)
+            # print("env1 is key at", env1.key_location)
+
+            return False
+    return True
+
+
+def check_envs_same(env1: MiniGridEnv, env2: BPMinigridBaseEnv, seed1:int=42, num_steps=1000, render: bool=True):
+    """
+    Check if two environments are equivalent by running them for a number of steps.
+    If they diverge, it will print the step at which they diverged and render the environments.
+    """
+    obs1, info = env1.reset(seed=seed1)
+    obs2, info = env2.reset(default_map_args=extract_map_args_from_minigrid_env(env1))
+
+    if not np.all(obs1 == obs2):
+        print("problem with initial envs")
+        if render:
+            render_envs_side_by_side(env1, env2)
+            # find indices where obs1 != obs2
+            indices_differ = np.argwhere(obs1 != obs2)
+            print("difference in", indices_differ)
+
+
+        print(obs1, obs2)
+
+    curr_step = 0
+    terminated1, truncated1 = False, False
+    terminated2, truncated2 = False, False
+    for i in tqdm(range(num_steps), total=num_steps, leave=False, desc=f"Checking environments"):
+        if render:
+            prev_img_1 = env1.render()
+            prev_img_2 = env2.render()
+        if (terminated1 and terminated2) or (truncated1 and truncated2):
+            obs1, info = env1.reset(seed=seed1)
+            obs2, info = env2.reset(default_map_args=extract_map_args_from_minigrid_env(env1))
             curr_step = 0
         
         action = env2.action_space.sample()

@@ -40,6 +40,10 @@ class MapArguments:
     door_location: tuple = None
     agent_location: tuple = None
     agent_direction: Orientation = None
+    split_idx: int = None  # Used for split_idx_middle, the index of the splitting wall in the grid
+
+    key_color: str = "yellow"  # Default key color
+    door_color: str = "yellow"  # Default door color
     
 
     def assert_in_map(self, location: tuple):
@@ -70,6 +74,7 @@ class BPMinigridBaseEnv(gym.Env):
                  has_goal: bool = True,
                  has_door: bool = True,
                  has_object: bool = True,
+                 split_idx_middle: bool = False,
                  max_steps=100, 
                  use_bthreads_state: bool = False):
         super().__init__()
@@ -77,10 +82,11 @@ class BPMinigridBaseEnv(gym.Env):
         self.has_goal = has_goal
         self.has_door = has_door
         self.has_object = has_object
+        self.split_idx_middle = split_idx_middle
         
         self._map_args = MapArguments(rows=rows, 
-                                      cols=cols, 
-                                      max_steps=max_steps)
+                                        cols=cols, 
+                                        max_steps=max_steps)
         self._called_reset = False
         
         self.use_bthreads_state = use_bthreads_state
@@ -133,10 +139,15 @@ class BPMinigridBaseEnv(gym.Env):
 
     def reset(self, seed=None, options=None, **kwargs):
         if seed is None:
-            seed = 50
+            seed = random.randint(0, 2**32 - 1)
         super().reset(seed=seed, options=options)
-        self._called_reset = True 
-        self.initialize_grid()
+        self._called_reset = True
+
+        default_map_args: MapArguments = kwargs.get('default_map_args', None)
+        if default_map_args is not None:
+            self.init_grid_with_default_map_args(default_map_args)
+        else:
+            self.initialize_grid()
         self.init_map_args()
         self.step_count = 0
         self.bp_wrapper.reset(self.get_bthreads_func(self))
@@ -203,7 +214,15 @@ class BPMinigridBaseEnv(gym.Env):
             self.grid.set(*self.goal_location, Goal())
 
         if self.has_door:
-            self.split_idx = self._rand_int(2, width - 2)
+            if self.split_idx_middle:
+                # Place a splitting wall in the middle of the grid
+                # and leave a column gap for the agent/door
+                # check width is uneven
+                if width % 2 == 0:
+                    raise ValueError("Width must be odd when split_idx_middle is True")
+                self.split_idx = width // 2
+            else:
+                self.split_idx = self._rand_int(2, width - 2)
             self.grid.vert_wall(self.split_idx, 0) # put a splitting wall and leave a column gap for the agent/door
         else:
             self.split_idx = width - 1
@@ -215,10 +234,45 @@ class BPMinigridBaseEnv(gym.Env):
         if self.has_door:
             # Place a door in the wall
             doorIdx = self._rand_int(1, height - 2)
-            self.door_location = self.put_obj(self.split_idx, doorIdx, Door("yellow", is_locked=True, is_open=False))
+            self.door_location = self.put_obj(self.split_idx, doorIdx, Door(self._map_args.door_color, is_locked=True, is_open=False))
             # Place a yellow key on the left side
-            self.key_location = self.place_obj_with_limit(obj=Key("yellow"), top=(0, 0), size=(self.split_idx, height))
+            self.key_location = self.place_obj_with_limit(obj=Key(self._map_args.key_color), top=(0, 0), size=(self.split_idx, height))
     
+    def init_grid_with_default_map_args(self, default_map_args: MapArguments):
+        """ Initializes the grid with the default map arguments.
+        This is used to reset the environment with a specific map configuration."""
+        rows, cols, max_steps = self.rows, self.cols, self.max_steps 
+        self._map_args = default_map_args
+        self._map_args.rows = rows
+        self._map_args.cols = cols
+        self._map_args.max_steps = max_steps
+
+        assert self._map_args.agent_location is not None, "Agent location must be set in the map arguments"
+        assert self._map_args.agent_direction is not None, "Agent direction must be set in the map arguments"
+
+        self.grid = Grid(self._map_args.cols, self._map_args.rows)
+        self.grid.wall_rect(0,0,self.cols, self.rows)
+
+        self.grid.set(*self._map_args.agent_location, None)  # Set the agent state in the grid
+
+        if self.has_door:
+            assert self._map_args.agent_location != self.map_args.key_location, "Agent location cannot be the same as key location"
+            assert self._map_args.agent_location != self.map_args.door_location, "Agent location cannot be the same as door location"
+            assert self._map_args.door_location is not None, "Door location must be set in the map arguments"
+            assert self._map_args.key_location is not None, "Key location must be set in the map arguments"
+            assert self._map_args.split_idx is not None, "Split index must be set in the map arguments"
+            assert self._map_args.split_idx == self._map_args.door_location[0], "Split index must be the same as door location x coordinate"
+
+            self.grid.vert_wall(self.split_idx, 0)  # put a splitting wall and leave a column gap for the agent/door
+            self.grid.set(*self._map_args.door_location, Door(self.door_color, is_locked=True, is_open=False))
+            self.grid.set(*self._map_args.key_location, Key(self.key_color))
+
+        if self.has_goal: 
+            assert self._map_args.goal_location is not None, "Goal location must be set in the map arguments"
+            self.grid.set(*self._map_args.goal_location, Goal())
+        
+        
+
     def place_agent(self, size):
         # Sample an orientation
         self.agent_direction = INT_TO_DIR[self._rand_int(0, 4)]
