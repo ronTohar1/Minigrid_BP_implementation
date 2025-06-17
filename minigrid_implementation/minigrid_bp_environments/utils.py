@@ -94,11 +94,9 @@ def key_place_updater(env: BPMinigridBaseEnv):
     while True:
         e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
         if e in drop_event:
-            env.grid.set(e.data["i"], e.data["j"], Key(env.key_color))
-            env.update_key_location(e.data["i"], e.data["j"])
+            env.update_key_location((e.data["i"], e.data["j"]))
         else:
-            env.grid.set(e.data["i"], e.data["j"], None)
-            env.update_key_location(-1,-1)
+            env.update_key_location(None)  # Key is picked up, so no location
 
 
 @bp.thread
@@ -108,9 +106,10 @@ def door_state_updater(env: BPMinigridBaseEnv):
         e = yield bp.sync(waitFor=bp.EventSetList([open_event, close_event]))
         if e in open_event:
             is_locked = False
-            env.grid.set(e.data["i"], e.data["j"], Door(env.door_color, is_open=True, is_locked=is_locked))
+            env.update_door_state(is_open=True, is_locked=is_locked)
         else:
-            env.grid.set(e.data["i"], e.data["j"], Door(env.door_color, is_open=False, is_locked=is_locked))
+            env.update_door_state(is_open=False, is_locked=is_locked)
+            
 
 
 
@@ -204,9 +203,29 @@ def get_unlock_bp_program(env: BPMinigridBaseEnv):
                 [key_place_updater(env)]+
                 [door_state_updater(env)] 
                 ,
-                # event_selection_strategy=bp.SimpleEventSelectionStrategy(),
                 event_selection_strategy=MinigridCustomeESS(),
-                # listener=bp.PrintBProgramRunnerListener()
+                )
+    
+    return bprogram
+
+
+def get_empty_env_bprogram(env: BPMinigridBaseEnv):
+
+    agent_location = env.agent_location
+    agent_orientation = env.agent_direction
+    goal_location = env.goal_location 
+
+    walls_bthreads = get_walls_bthreads(env.rows, env.cols)
+    agent_bthreads = get_agent_bthreads(agent_orientation)
+    map_bthreads = get_map_bthreads(start_location=agent_location, goal_location=goal_location)
+
+    
+    bprogram = bp.BProgram(
+                bthreads= map_bthreads + 
+                walls_bthreads + 
+                agent_bthreads +
+                [agent_location_updater(env), agent_orientation_updater(env)],
+                event_selection_strategy=MinigridCustomeESS(),
                 )
     
     return bprogram

@@ -316,8 +316,15 @@ class BPMinigridBaseEnv(gym.Env):
         self.agent_direction = new_direction
 
     # Not needed for anything functional just good if need for tracing current state
-    def update_key_location(self, x, y):
-        self.key_location = (x,y)
+    def update_key_location(self, location: tuple=None):
+        if location is None:
+            self.grid.set(self.key_location[0], self.key_location[1], None)
+        else:
+            self.grid.set(location[0], location[1], Key(self.key_color))
+        self.key_location = location
+
+    def update_door_state(self, is_open: bool, is_locked: bool):
+        self.grid.set(self.door_location[0], self.door_location[1], Door(self.door_color, is_open=is_open, is_locked=is_locked))
 
     def _get_observation(self):
         env_state = self._get_env_state()

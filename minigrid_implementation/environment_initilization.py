@@ -8,9 +8,10 @@ from gymnasium.wrappers.frame_stack import FrameStack
 from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
 from minigrid_implementation.minigrid_bp_environments.empty_bp_gym import EmptyEnvBP
 from minigrid_implementation.minigrid_bp_environments.doorkey_bp_gym import DoorKeyEnvBP
+from minigrid_implementation.minigrid_bp_environments.bp_minigrid_environments import *
 from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
 
-
+" Regular minigrdi environments initialization functions"
 def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False, frame_stack=None):
     env = gym.make(env_name, max_steps=max_episode_steps, render_mode=render_mode)
     
@@ -24,7 +25,7 @@ def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, parti
         
     return env
 
-
+" Minigrid environments with BProgram strategies initialization functions"
 def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, add_general_BT=False, frame_stack=None):
     """create a minigrid environment with bp strategies option"""
     
@@ -41,6 +42,7 @@ def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, ad
         env = FrameStack(env, frame_stack)
     return env
 
+" Minigrid environments with BThreads observations initialization functions"
 def create_minigrid_custome_bp_env(env_name, 
                                    max_episode_steps=500, 
                                    render_mode=None, 
@@ -50,13 +52,15 @@ def create_minigrid_custome_bp_env(env_name,
     """Create a minigrid environment that is based on a BProgram only"""
     name_parts = env_name.split("-")
     env_name = name_parts[1]
-    env_size = int(name_parts[2][0]), int(name_parts[2][2])
-    if env_size[0] != env_size[1]:
-        raise Exception("Currently only square envs are supported")
+    env_size = int(name_parts[2][0]), int(name_parts[2][2]) # true for doorkey and empty for now
+    # if env_size[0] != env_size[1]:
+    #     raise Exception("Currently only square envs are supported")
     if env_name == "Empty":
         env = EmptyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
     elif env_name == "DoorKey":
-        env = DoorKeyEnvBP(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
+        env = DoorKeyBPEnv(size=env_size, max_steps=max_episode_steps)
+    elif env_name == "Unlock":
+        env = UnlockBPEnv(max_steps=max_episode_steps)
     else:
         raise Exception("Currently only Empty and DoorKey envs are supported")
     

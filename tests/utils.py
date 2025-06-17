@@ -68,11 +68,21 @@ def extract_map_args_from_minigrid_env(env: MiniGridEnv) -> MapArguments:
     
     agent_location = env.agent_pos
     agent_direction = INT_TO_DIR[env.agent_dir]
+
     object_locations = [(i, j, e) for i in range(env.grid.width) for j in range(env.grid.height) if (e := env.grid.get(i, j)) is not None and e.type != 'wall']
-    key_location = [(i, j) for i, j, e in object_locations if e.type == 'key'][0] # assuming there is only one key
-    key_color = env.grid.get(key_location[0], key_location[1]).color
-    door_location = [(i, j) for i, j, e in object_locations if e.type == 'door'][0] # assuming there is only one door
-    door_color = env.grid.get(door_location[0], door_location[1]).color
+    
+    keys_locations = [(i, j) for i, j, e in object_locations if e.type == 'key']
+    key_location = keys_locations[0] if len(keys_locations) > 0 else None
+    key_color = env.grid.get(key_location[0], key_location[1]).color if key_location is not None else None
+    
+    doors_locations = [(i, j) for i, j, e in object_locations if e.type == 'door']
+    door_location = doors_locations[0] if len(doors_locations) > 0 else None
+    door_color = env.grid.get(door_location[0], door_location[1]).color if door_location is not None else None
+    split_idx = door_location[0] if door_location is not None else None
+    
+    goals_locations = [(i, j) for i, j, e in object_locations if e.type == 'goal']
+    goal_location = goals_locations[0] if len(goals_locations) > 0 else None
+    
     rows, cols = env.grid.height, env.grid.width
 
     env_map_args = MapArguments(
@@ -82,7 +92,8 @@ def extract_map_args_from_minigrid_env(env: MiniGridEnv) -> MapArguments:
                                 agent_location=agent_location,
                                 key_location=key_location,
                                 door_location=door_location,
-                                split_idx=door_location[0],
+                                goal_location=goal_location,
+                                split_idx=split_idx ,
                                 key_color=key_color,
                                 door_color=door_color,
                             )
@@ -178,12 +189,12 @@ def check_envs_same_num_steps_for_seed(env1, env2, seed1:int, seed2:int, num_ste
     return True
 
 
-def check_envs_same(env1: MiniGridEnv, env2: BPMinigridBaseEnv, seed1:int=42, num_steps=1000, render: bool=True):
+def check_envs_same(env1: MiniGridEnv, env2: BPMinigridBaseEnv, num_steps=1000, render: bool=True):
     """
     Check if two environments are equivalent by running them for a number of steps.
     If they diverge, it will print the step at which they diverged and render the environments.
     """
-    obs1, info = env1.reset(seed=seed1)
+    obs1, info = env1.reset(seed=np.random.randint(0, 10000))
     obs2, info = env2.reset(default_map_args=extract_map_args_from_minigrid_env(env1))
 
     if not np.all(obs1 == obs2):
@@ -205,7 +216,8 @@ def check_envs_same(env1: MiniGridEnv, env2: BPMinigridBaseEnv, seed1:int=42, nu
             prev_img_1 = env1.render()
             prev_img_2 = env2.render()
         if (terminated1 and terminated2) or (truncated1 and truncated2):
-            obs1, info = env1.reset(seed=seed1)
+            curr_seed = np.random.randint(0, 10000)
+            obs1, info = env1.reset(seed=curr_seed)
             obs2, info = env2.reset(default_map_args=extract_map_args_from_minigrid_env(env1))
             curr_step = 0
         
