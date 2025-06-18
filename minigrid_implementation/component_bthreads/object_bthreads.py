@@ -16,8 +16,8 @@ def object_drop_pickup_alternate(object_type: str):
 def object_at(i,j, object_type:str):
     while True:
         yield bp.sync(block=bp.EventSet(lambda e: e in pickup_at_events(i,j) and e.data["object_type"] != object_type),
-                      waitFor=bp.EventSetList([PickupObject(i,j,object_type)]))
-        e = yield bp.sync(waitFor=bp.EventSetList([drop_object_events(object_type)]))
+                      waitFor=bp.EventSetList([PickupObject(i,j,object_type)]), state=0)
+        e = yield bp.sync(waitFor=bp.EventSetList([drop_object_events(object_type)]), state=1)
         i,j = e.data["i"], e.data["j"]
         
 
