@@ -236,6 +236,61 @@ def get_unlock_bp_program(env: BPMinigridBaseEnv):
     
     return bprogram
 
+
+def get_unlock_pickup_bp_program(env: BPMinigridBaseEnv):
+    """
+    Creates a BProgram for the Unlock environment.
+    The environment must have the following attributes set:
+    - key_location: The location of the key in the grid.
+    - door_location: The location of the door in the grid.
+    - goal_location: The location of the goal in the grid.  
+    """
+
+    assert env.key_location is not None, "Key location must be set in the environment: DoorKey"
+    assert env.door_location is not None, "Door location must be set in the environment: DoorKey"
+    assert env.agent_location is not None, "Agent location must be set in the environment: DoorKey"
+    assert env.agent_direction is not None, "Agent direction must be set in the environment: DoorKey"
+
+    key_location = env.key_location
+    agent_location = env.agent_location
+    agent_orientation = env.agent_direction
+    door_location = env.door_location
+    pickup_goal_location = env.pickup_goal_object_location
+
+    interior_walls = [(env.split_idx, y) for y in range(env.rows) if y != door_location[1]] # all walls except the door location
+
+    door_bthreads = get_door_bthreads(door_location, agent_orientation)
+    key_bthreads = get_key_bthreads(key_location, agent_orientation)
+    pickup_goal_object_bthreads = get_object_bthreads(pickup_goal_location, agent_orientation, ObjectTypes.BOX.value)
+    map_bthreads = get_map_bthreads(env.rows, 
+                                    env.cols, 
+                                    objects_locations=env.objects_initial_locations, 
+                                    locations_to_exclude=interior_walls + [door_location] ,
+                                    start_location=agent_location)
+    walls_bthreads = get_walls_bthreads(env.rows, env.cols, interior_locations=interior_walls)
+    agent_bthreads = get_agent_bthreads(agent_orientation)
+    
+    # empty_state = EmptyEnv((map_size-2, map_size-2), (1,1), initial_orientation, rows, cols)
+
+    
+    bprogram = bp.BProgram(
+                bthreads= map_bthreads + 
+                pickup_goal_object_bthreads +
+                walls_bthreads +
+                agent_bthreads +
+                door_bthreads  + 
+                key_bthreads   +
+                [terminate_when_picked_up(*pickup_goal_location)] +
+                [agent_location_updater(env), agent_orientation_updater(env)]+
+                [object_place_updater(env)]+
+                [door_state_updater(env)] 
+                ,
+                event_selection_strategy=MinigridCustomeESS(),
+                )
+    
+    return bprogram
+
+
 def get_blocked_unlock_pickup_bp_program(env: BPMinigridBaseEnv):
     """
     Creates a BProgram for the Unlock environment.

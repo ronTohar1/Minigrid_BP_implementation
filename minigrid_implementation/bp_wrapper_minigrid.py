@@ -90,7 +90,7 @@ class BPwrapperMinigrid():
 	def is_terminated(self):
 		return any([x.get("terminated", False) for x in self.bprog.tickets])
 	
-	def get_current_states(self):
+	def get_current_states(self) -> torch.Tensor:
 		states = [x.get("state", BTHREAD_FINISHED_STATE) for x in self.bprog.tickets]
 		states = [s for s in states if s != BTHREAD_IGNORE_STATE]
 		if any([ s < MIN_BTHREAD_VALUE or s > MAX_BTHREAD_VALUE for s in states]):

@@ -1,5 +1,5 @@
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPMinigridBaseEnv
-from minigrid_implementation.minigrid_bp_environments.utils import get_doorkey_bp_program, get_unlock_bp_program, get_empty_env_bprogram, get_blocked_unlock_pickup_bp_program
+from minigrid_implementation.minigrid_bp_environments.utils import get_doorkey_bp_program, get_unlock_bp_program, get_empty_env_bprogram, get_blocked_unlock_pickup_bp_program, get_unlock_pickup_bp_program
 
 class DoorKeyBPEnv(BPMinigridBaseEnv):
     """
@@ -58,6 +58,23 @@ class BlockedUnlockPickupBPEnv(BPMinigridBaseEnv):
                          has_door=True,
                          has_goal=False,
                          has_door_blocking_object=True,
+                         has_pickup_goal=True,
+                         split_idx_middle=True,
+                         max_steps=max_steps,
+                         use_bthreads_state=use_bthreads_state)
+        
+class UnlockPickupBPEnv(BPMinigridBaseEnv):
+    """
+    A simple environment with a door and a key.
+    The agent must pick up the key and use it to open the door.
+    """
+    def __init__(self, max_steps=500, use_bthreads_state: bool=False):
+        super().__init__(rows=6, 
+                         cols=11,
+                         get_bthreads_func=get_unlock_pickup_bp_program,
+                         has_door=True,
+                         has_goal=False,
+                         has_door_blocking_object=False,
                          has_pickup_goal=True,
                          split_idx_middle=True,
                          max_steps=max_steps,

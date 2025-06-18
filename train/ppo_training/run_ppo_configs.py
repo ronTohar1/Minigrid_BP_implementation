@@ -75,34 +75,40 @@ def main():
         "max_grad_norm": [1.0],
         "seed": [np.random.randint(0, 10000)],
         "total_timesteps": [3_000_000],
+        "frame_stack": [None],
+        "add_general_BT": [False],
 
-        "exp_name": ['PPO_doorkey_8x8_compare_regular_env_and_bp_state_finally'],
+        "exp_name": ['PPO_BUP_compare_regular_obs_to_bp_obs'],
         # "network_architecture": ["[256,256]", "[256,128]", "[128,128]"],
         "network_architecture": ["[256,256]"],
         "feature_extractor_final_dim": [512],
         "bp_hidden_layer": [256],
         "bp_features_dim": [256],
-        "env_id": ["MiniGrid-DoorKey-8x8-v0"],
-        "custom_bp_env": [False],
-        "use_bthreads_state": [False],
+        "env_id": ["MiniGrid-BlockedUnlockPickup-v0"],
+        "rppo": [False],
+        "custom_bp_env": [True], # Use environment implemented with bp
+        "use_bthreads_state": [True], # If the bp-implemented env is used, use the additional bthreads state?
+        "use_bp": [False], # use bp strategies 
 
     }
 
     for t in range(args.times):
+        param_space["seed"] = [np.random.randint(0, 10000)]
         agent_random_configuration = {key: random.choice(values) for key, values in param_space.items()}
         agent_random_configuration2 = {key: random.choice(values) for key, values in param_space.items()}
-        agent_random_configuration2["use_bthreads_state"] = True
-        agent_random_configuration2["custom_bp_env"] = True
-        agent_random_configuration2["seed"] = agent_random_configuration["seed"]
 
+        agent_random_configuration2["seed"] = agent_random_configuration["seed"]
+        # agent_random_configuration2["add_general_BT"] = not agent_random_configuration2["add_general_BT"]
+        # agent_random_configuration2["use_bp"] = not agent_random_configuration2["use_bp"]
+        agent_random_configuration2["use_bthreads_state"] = False
+        agent_random_configuration2["custom_bp_env"] = False
         # agent_random_configuration2["use_bthreads_state"] = not agent_random_configuration2["use_bthreads_state"]
-        # agent_random_configuration2["seed"] = agent_random_configuration["seed"]
         # agent_random_configuration2["custom_bp_env"] = not agent_random_configuration2["custom_bp_env"]
         
         print("Starting to run config\n", agent_random_configuration)
-        run_config(agent_random_configuration, slow, num_runs)
+        # run_config(agent_random_configuration, slow, num_runs)
         print("Starting to run config2\n", agent_random_configuration2)
-        run_config(agent_random_configuration2, slow, num_runs)
+        # run_config(agent_random_configuration2, slow, num_runs)
 
 
 

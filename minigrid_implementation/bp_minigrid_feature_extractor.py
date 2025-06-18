@@ -167,7 +167,7 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
 
             env_features = self.linear(self.cnn(env_observation))
 
-            bp_features = self.bp_linear(torch.tensor(bp_obs))
+            bp_features = self.bp_linear(bp_obs.clone().detach())
             
             combined_features = torch.cat((env_features, bp_features), dim=1)
             return combined_features

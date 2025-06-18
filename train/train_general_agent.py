@@ -109,4 +109,4 @@ def train(agent, args: BaseConfiguration):
 
 
 if __name__ == '__main__':
-    train(RecurrentPPO, PPOConfiguration(custom_bp_env=False, use_bthreads_state=False, rppo=True))
+    train(PPO, PPOConfiguration(custom_bp_env=True, use_bthreads_state=True, rppo=False, env_id="MiniGrid-BlockedUnlockPickup-v0"))
