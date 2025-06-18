@@ -18,7 +18,8 @@ from minigrid_implementation.minigrid_events import agent_actions_event_set
 from minigrid_implementation.utilities import *
 from minigrid_implementation.minigrid_constants import *
 from minigrid.core.grid import Grid
-from minigrid.core.world_object import Goal, Door, Key
+from minigrid.core.world_object import Goal, Door, Key, Ball
+import minigrid.core.world_object as minigrid_objects
 
 from gymnasium.spaces import Box, Discrete
 
@@ -39,10 +40,14 @@ class MapArguments:
     door_location: tuple = None
     agent_location: tuple = None
     agent_direction: Orientation = None
+    blocking_object_location: tuple = None
+    pickup_goal_object_location: tuple = None
     split_idx: int = None  # Used for split_idx_middle, the index of the splitting wall in the grid
-
+    
     key_color: str = "yellow"  # Default key color
     door_color: str = "yellow"  # Default door color
+    box_color: str = "blue"
+    ball_color: str = "blue"
     
 
     def assert_in_map(self, location: tuple):
@@ -72,7 +77,8 @@ class BPMinigridBaseEnv(gym.Env):
                  cols=5,
                  has_goal: bool = True,
                  has_door: bool = True,
-                 has_object: bool = True,
+                 has_door_blocking_object: bool = False,
+                 has_pickup_goal = False,
                  split_idx_middle: bool = False,
                  max_steps=100, 
                  use_bthreads_state: bool = False):
@@ -80,7 +86,8 @@ class BPMinigridBaseEnv(gym.Env):
 
         self.has_goal = has_goal
         self.has_door = has_door
-        self.has_object = has_object
+        self.has_door_blocking_object = has_door_blocking_object
+        self.has_pickup_goal = has_pickup_goal
         self.split_idx_middle = split_idx_middle
         
         self._map_args = MapArguments(rows=rows, 
@@ -142,6 +149,7 @@ class BPMinigridBaseEnv(gym.Env):
             seed = random.randint(0, 2**32 - 1)
         super().reset(seed=seed, options=options)
         self._called_reset = True
+        self.objects_initial_locations = []
 
         default_map_args: MapArguments = kwargs.get('default_map_args', None)
         if default_map_args is not None:
@@ -149,7 +157,6 @@ class BPMinigridBaseEnv(gym.Env):
         else:
             self.initialize_grid()
         self.init_map_args()
-        self.objects_initial_locations = [self.key_location]
 
         self.step_count = 0
         self.bp_wrapper.reset(self.get_bthreads_func(self))
@@ -229,17 +236,30 @@ class BPMinigridBaseEnv(gym.Env):
         else:
             self.split_idx = width - 1
 
-        # Place the agent at a random position and orientation
-        # on the left side of the splitting wall (if there is, or just left to the last column otherwise)
-        self.place_agent(size=(self.split_idx, height))
+        
         
         if self.has_door:
             # Place a door in the wall
             doorIdx = self._rand_int(1, height - 2)
             self.door_location = self.put_obj(self.split_idx, doorIdx, Door(self._map_args.door_color, is_locked=True, is_open=False))
+
+            if self.has_door_blocking_object:
+                self._map_args.blocking_object_location = (self.door_location[0]-1, self.door_location[1])
+                self.grid.set(*self._map_args.blocking_object_location, Ball(self._map_args.ball_color))
+                self.objects_initial_locations.append(self._map_args.blocking_object_location)
+            if self.has_pickup_goal:
+                self._map_args.pickup_goal_object_location = self.place_obj_with_limit(minigrid_objects.Box(self._map_args.box_color), top=(self.split_idx, 0), size=(width-self.split_idx, height))
+                self.objects_initial_locations.append(self._map_args.pickup_goal_object_location)
+
+
             # Place a yellow key on the left side
             self.key_location = self.place_obj_with_limit(obj=Key(self._map_args.key_color), top=(0, 0), size=(self.split_idx, height))
-    
+            self.objects_initial_locations.append(self._map_args.key_location)
+
+        # Place the agent at a random position and orientation
+        # on the left side of the splitting wall (if there is, or just left to the last column otherwise)
+        self.place_agent(size=(self.split_idx, height))
+
     def init_grid_with_default_map_args(self, default_map_args: MapArguments):
         """ Initializes the grid with the default map arguments.
         This is used to reset the environment with a specific map configuration."""
@@ -268,6 +288,16 @@ class BPMinigridBaseEnv(gym.Env):
             self.grid.vert_wall(self.split_idx, 0)  # put a splitting wall and leave a column gap for the agent/door
             self.grid.set(*self._map_args.door_location, Door(self.door_color, is_locked=True, is_open=False))
             self.grid.set(*self._map_args.key_location, Key(self.key_color))
+            self.objects_initial_locations.append(self._map_args.key_location)
+
+            if self.has_pickup_goal:
+                self.grid.set(*self._map_args.pickup_goal_object_location, minigrid_objects.Box(self._map_args.box_color))
+                self.objects_initial_locations.append(self._map_args.pickup_goal_object_location)
+            if self.has_door_blocking_object:
+                self.grid.set(*self._map_args.blocking_object_location, minigrid_objects.Ball(self._map_args.ball_color))
+                self.objects_initial_locations.append(self._map_args.blocking_object_location)
+            
+                
 
         if self.has_goal: 
             assert self._map_args.goal_location is not None, "Goal location must be set in the map arguments"
@@ -288,6 +318,7 @@ class BPMinigridBaseEnv(gym.Env):
     #             break
     #     return pos
 
+    # place object wher the top left corner is top, and until size
     def place_obj_with_limit(self, obj, top, size, max_tries=10000):
         for i in range(max_tries):
             pos = self._rand_pos(top, size)
@@ -317,13 +348,47 @@ class BPMinigridBaseEnv(gym.Env):
     def update_agent_direction(self, new_direction:Orientation):
         self.agent_direction = new_direction
 
-    # Not needed for anything functional just good if need for tracing current state
-    def update_key_location(self, location: tuple=None):
-        if location is None:
-            self.grid.set(self.key_location[0], self.key_location[1], None)
+    # # Not needed for anything functional just good if need for tracing current state
+    # def update_key_location(self, location: tuple=None):
+    #     if location is None:
+    #         self.grid.set(self.key_location[0], self.key_location[1], None)
+    #     else:
+    #         self.grid.set(location[0], location[1], Key(self.key_color))
+    #     self.key_location = location
+
+    def update_object_location(self, location: tuple, object_type:str, remove:bool):
+        if object_type == ObjectTypes.KEY.value:
+            if remove:
+                self.grid.set(self.key_location[0], self.key_location[1], None)
+            else:
+                self.grid.set(location[0], location[1], self.get_object(object_type))
+            self.key_location = location
+
+        elif object_type == ObjectTypes.BALL.value:
+            if remove:
+                self.grid.set(self._map_args.blocking_object_location[0], self._map_args.blocking_object_location[1], None)
+            else:
+                self.grid.set(location[0], location[1], self.get_object(object_type))
+            self._map_args.blocking_object_location = location
+
+        elif object_type == ObjectTypes.BOX.value:
+            if remove:
+                self.grid.set(self._map_args.pickup_goal_object_location[0], self._map_args.pickup_goal_object_location[1], None)
+            else:
+                self.grid.set(location[0], location[1], self.get_object(object_type))
+            self._map_args.pickup_goal_object_location = location
         else:
-            self.grid.set(location[0], location[1], Key(self.key_color))
-        self.key_location = location
+            raise Exception("not a valid object type", object_type)
+        
+    def get_object(self, object_type: str=None):
+        if object_type is None:
+            return None
+        if object_type == ObjectTypes.KEY.value:
+            return Key(self._map_args.key_color)
+        if object_type == ObjectTypes.BALL.value:
+            return Ball(self._map_args.ball_color)
+        if object_type == ObjectTypes.BOX.value:
+            return minigrid_objects.Box(self._map_args.box_color)
 
     def update_door_state(self, is_open: bool, is_locked: bool):
         self.grid.set(self.door_location[0], self.door_location[1], Door(self.door_color, is_open=is_open, is_locked=is_locked))

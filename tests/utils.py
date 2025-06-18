@@ -83,6 +83,14 @@ def extract_map_args_from_minigrid_env(env: MiniGridEnv) -> MapArguments:
     goals_locations = [(i, j) for i, j, e in object_locations if e.type == 'goal']
     goal_location = goals_locations[0] if len(goals_locations) > 0 else None
     
+    balls_locations = [(i, j) for i, j, e in object_locations if e.type == 'ball']
+    ball_location = balls_locations[0] if len(balls_locations) > 0 else None
+    ball_color = env.grid.get(ball_location[0], ball_location[1]).color if ball_location is not None else None
+
+    boxes_locations = [(i, j) for i, j, e in object_locations if e.type == 'box']
+    box_location = boxes_locations[0] if len(boxes_locations) > 0 else None
+    box_color = env.grid.get(box_location[0], box_location[1]).color if box_location is not None else None
+
     rows, cols = env.grid.height, env.grid.width
 
     env_map_args = MapArguments(
@@ -96,6 +104,10 @@ def extract_map_args_from_minigrid_env(env: MiniGridEnv) -> MapArguments:
                                 split_idx=split_idx ,
                                 key_color=key_color,
                                 door_color=door_color,
+                                blocking_object_location=ball_location,
+                                pickup_goal_object_location=box_location,
+                                ball_color=ball_color,
+                                box_color=box_color
                             )
     
     return env_map_args

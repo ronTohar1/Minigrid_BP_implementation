@@ -58,6 +58,8 @@ def create_minigrid_custome_bp_env(env_name,
         env = DoorKeyBPEnv(size=env_size, max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     elif env_name == "Unlock":
         env = UnlockBPEnv(max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
+    elif env_name == "BlockedUnlockPickup":
+        env = BlockedUnlockPickupBPEnv(max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     else:
         raise Exception(f"Currently {env_name} is not supported")
     

@@ -30,6 +30,7 @@ agent_actions_event_set = bp.EventSetList([move_event,
 class ObjectTypes(Enum):
     KEY = "key"
     BALL = "ball"
+    BOX = "box"
     
 # i,j is not really row,col but rather x,y style. 
 # This happened because sadly I discovered that minigrid use x,y and didn't have the will power to change it everywhere.
