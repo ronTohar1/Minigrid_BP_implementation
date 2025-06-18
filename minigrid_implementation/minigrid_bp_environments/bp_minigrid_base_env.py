@@ -101,6 +101,7 @@ class BPMinigridBaseEnv(gym.Env):
 
         obs_space = Box(0, 255, (cols,rows,3), dtype=np.uint8)
         if use_bthreads_state:
+
             bp_state_shape = self.bp_wrapper.get_current_states().shape
             self.observation_space = gym.spaces.Dict({ENV_STATE_NAME: obs_space, 
                                                       BTHREADS_STATE_NAME: Box(low=0, high=1, shape=bp_state_shape, dtype=np.int32)})
@@ -345,7 +346,7 @@ class BPMinigridBaseEnv(gym.Env):
         
         return state
     
-    def render(self):
+    def render(self, mode=None):
         if self._called_reset is None:
             raise Exception("Cannot render before environment reset")
         return self.grid.render(TILE_PIXELS, self.agent_location, DIR_TO_INT[self.agent_direction])

@@ -27,11 +27,11 @@ def train(agent, args: BaseConfiguration):
         def make_env_func():
             if args.use_bp:
                 print("using bp")
-                return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack)
+                return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack, add_general_BT=args.add_general_BT, render_mode="rgb_array")
             else:
                 if args.custom_bp_env:
                     return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, use_bthreads_state=args.use_bthreads_state, frame_stack=args.frame_stack)
-                return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack)
+                return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack, render_mode="rgb_array")
         return make_env_func
         
     
@@ -72,6 +72,9 @@ def train(agent, args: BaseConfiguration):
     #     video_length=200,
     # )
 
+    env.reset()
+    run.log({"first_image": wandb.Image(env.envs[0].render())})
+
     policy = args.policy
     if args.use_bthreads_state:
         policy = "MultiInputPolicy"
@@ -106,4 +109,4 @@ def train(agent, args: BaseConfiguration):
 
 
 if __name__ == '__main__':
-    train(PPO, PPOConfiguration(custom_bp_env=False, use_bthreads_state=False, frame_stack=4))
+    train(RecurrentPPO, PPOConfiguration(custom_bp_env=False, use_bthreads_state=False, rppo=True))

@@ -50,15 +50,14 @@ def create_minigrid_custome_bp_env(env_name,
     """Create a minigrid environment that is based on a BProgram only"""
     name_parts = env_name.split("-")
     env_name = name_parts[1]
-    env_size = int(name_parts[2][0]), int(name_parts[2][2]) # true for doorkey and empty for now
-    # if env_size[0] != env_size[1]:
-    #     raise Exception("Currently only square envs are supported")
     if env_name == "Empty":
-        env = EmptyBPEnv(rows=env_size[0], cols=env_size[1], max_steps=max_episode_steps)
+        env_size = int(name_parts[2][0]) # true for doorkey and empty for now
+        env = EmptyBPEnv(size=env_size, max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     elif env_name == "DoorKey":
-        env = DoorKeyBPEnv(size=env_size, max_steps=max_episode_steps)
+        env_size = int(name_parts[2][0]) # true for doorkey and empty for now
+        env = DoorKeyBPEnv(size=env_size, max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     elif env_name == "Unlock":
-        env = UnlockBPEnv(max_steps=max_episode_steps)
+        env = UnlockBPEnv(max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     else:
         raise Exception(f"Currently {env_name} is not supported")
     

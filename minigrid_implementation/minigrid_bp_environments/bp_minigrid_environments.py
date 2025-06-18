@@ -6,7 +6,7 @@ class DoorKeyBPEnv(BPMinigridBaseEnv):
     A simple environment with a door, key and a goal.
     The agent must pick up the key and use it to open the door, and reach the goal.
     """
-    def __init__(self, size=6, max_steps=500):
+    def __init__(self, size=6, max_steps=500, use_bthreads_state: bool=False):
         super().__init__(rows=size, 
                          cols=size,
                          get_bthreads_func=get_doorkey_bp_program,
@@ -14,14 +14,15 @@ class DoorKeyBPEnv(BPMinigridBaseEnv):
                          has_goal=True,
                          has_object=False,
                          split_idx_middle=False,
-                         max_steps=max_steps,)
+                         max_steps=max_steps,
+                         use_bthreads_state=use_bthreads_state)
         
 class UnlockBPEnv(BPMinigridBaseEnv):
     """
     A simple environment with a door and a key.
     The agent must pick up the key and use it to open the door.
     """
-    def __init__(self, max_steps=500):
+    def __init__(self, max_steps=500, use_bthreads_state: bool=False):
         super().__init__(rows=6, 
                          cols=11,
                          get_bthreads_func=get_unlock_bp_program,
@@ -29,10 +30,11 @@ class UnlockBPEnv(BPMinigridBaseEnv):
                          has_goal=False,
                          has_object=False,
                          split_idx_middle=True,
-                         max_steps=max_steps)
+                         max_steps=max_steps,
+                         use_bthreads_state=use_bthreads_state)
         
 class EmptyBPEnv(BPMinigridBaseEnv):
-    def __init__(self, size=6, max_steps=500):
+    def __init__(self, size=6, max_steps=500, use_bthreads_state: bool=False):
         super().__init__(rows=size, 
                          cols=size,
                          get_bthreads_func=get_empty_env_bprogram,  # No BProgram for empty environment
@@ -40,4 +42,5 @@ class EmptyBPEnv(BPMinigridBaseEnv):
                          has_goal=True,
                          has_object=False,
                          split_idx_middle=False,
-                         max_steps=max_steps)
+                         max_steps=max_steps,
+                         use_bthreads_state=use_bthreads_state)
