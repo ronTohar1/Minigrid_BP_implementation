@@ -558,6 +558,18 @@ def doorkey_env_distance_bt(bt_obs: BThreadObservation):
 		if e in passed_door_left:
 			right_to_door = False
 		
+#####################################################################
+@thread
+def empty_env_distance_from_objective_bt(bt_obs: BThreadObservation):
+	e = yield {waitFor: reset_event}
+	distance = get_distance_from_goal(e.data["observation"], e.data["info"])
+	while True:
+		bt_obs.update_observation(distance)
+		e = yield {waitFor: EventList([forward_action, reached_goal])}
+		if e in reached_goal:
+			return
+		distance = get_distance_from_goal(e.data["observation"], e.data["info"])
+		
 		
 
 
@@ -617,12 +629,16 @@ observable_bthreads_doorkey = [
 								doorkey_env_distance_bt,
 								]
 
+internal_bthreads_empty = [reached_goal_bt]
+observable_bthreads_empty = [empty_env_distance_from_objective_bt]
+
 bthreads = {
 	"MiniGrid-Unlock-v0": (internal_bthreads_unlock, observable_bthreads_unlock),
 	"MiniGrid-UnlockPickup-v0": (internal_bthreads_unlock_pickup, observable_bthreads_unlock_pickup),
 	"MiniGrid-BlockedUnlockPickup-v0": (internal_bthreads_bup, observable_bthreads_bup),
 	"MiniGrid-DoorKey-6x6-v0": (internal_bthreads_doorkey, observable_bthreads_doorkey),
 	"MiniGrid-DoorKey-8x8-v0": (internal_bthreads_doorkey, observable_bthreads_doorkey),
+	"MiniGrid-Empty-Random-6x6-v0": (internal_bthreads_empty, observable_bthreads_empty),
 }
 
 def create_strategies(observation_shape, env_name, add_general_bthreads=True):
