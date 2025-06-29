@@ -1,5 +1,6 @@
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPMinigridBaseEnv
 from minigrid_implementation.minigrid_bp_environments.utils import get_doorkey_bp_program, get_unlock_bp_program, get_empty_env_bprogram, get_blocked_unlock_pickup_bp_program, get_unlock_pickup_bp_program
+from gymnasium.envs.registration import EnvSpec
 
 class DoorKeyBPEnv(BPMinigridBaseEnv):
     """
@@ -16,6 +17,8 @@ class DoorKeyBPEnv(BPMinigridBaseEnv):
                          split_idx_middle=False,
                          max_steps=max_steps,
                          use_bthreads_state=use_bthreads_state)
+        self.env_name = f"MiniGrid-DoorKey-{size}x{size}-v0"
+        self.spec = EnvSpec(id=self.env_name)
         
 class UnlockBPEnv(BPMinigridBaseEnv):
     """
@@ -32,6 +35,9 @@ class UnlockBPEnv(BPMinigridBaseEnv):
                          split_idx_middle=True,
                          max_steps=max_steps,
                          use_bthreads_state=use_bthreads_state)
+        self.env_name = f"MiniGrid-Unlock-v0"
+        self.spec = EnvSpec(id=self.env_name)
+                    
         
 class EmptyBPEnv(BPMinigridBaseEnv):
     def __init__(self, size=6, max_steps=500, use_bthreads_state: bool=False):
@@ -44,6 +50,8 @@ class EmptyBPEnv(BPMinigridBaseEnv):
                          split_idx_middle=False,
                          max_steps=max_steps,
                          use_bthreads_state=use_bthreads_state)
+        self.env_name = f"MiniGrid-Empty-Random-{size}x{size}-v0"
+        self.spec = EnvSpec(id=self.env_name)
         
 
 class BlockedUnlockPickupBPEnv(BPMinigridBaseEnv):
@@ -62,6 +70,8 @@ class BlockedUnlockPickupBPEnv(BPMinigridBaseEnv):
                          split_idx_middle=True,
                          max_steps=max_steps,
                          use_bthreads_state=use_bthreads_state)
+        self.env_name = f"MiniGrid-BlockedUnlockPickup-v0"
+        self.spec = EnvSpec(id=self.env_name)
         
 class UnlockPickupBPEnv(BPMinigridBaseEnv):
     """
@@ -79,4 +89,6 @@ class UnlockPickupBPEnv(BPMinigridBaseEnv):
                          split_idx_middle=True,
                          max_steps=max_steps,
                          use_bthreads_state=use_bthreads_state)
+        self.env_name = f"MiniGrid-UnlockPickup-v0"
+        self.spec = EnvSpec(id=self.env_name)
         

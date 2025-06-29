@@ -4,6 +4,7 @@ from bppy.gym import *
 import numpy as np
 import random
 # from utilities import *
+from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
 from minigrid_implementation.bp_wrapper_minigrid import BPwrapperMinigrid
 from minigrid_implementation.component_bthreads import *
 from minigrid_implementation.component_bthreads.map_bthreads import *
@@ -415,3 +416,70 @@ class BPMinigridBaseEnv(gym.Env):
         if self._called_reset is None:
             raise Exception("Cannot render before environment reset")
         return self.grid.render(TILE_PIXELS, self.agent_location, DIR_TO_INT[self.agent_direction])
+
+
+
+
+
+class MinigridObsWrapper(gym.ObservationWrapper):
+    def __init__(self, env):
+        assert isinstance(env.observation_space, gym.spaces.Dict), \
+            "This wrapper only works with Dict observation spaces"
+        assert ENV_STATE_NAME in env.observation_space.spaces, \
+            "'bla' key not found in observation space"
+        super().__init__(env)
+        self.observation_space = env.observation_space.spaces[ENV_STATE_NAME]        
+
+    def observation(self, observation):
+        return observation[ENV_STATE_NAME]
+
+
+# class BPObsEnvToBPGymAdapter(gym.Env):
+#     def __init__(self, env_bpm: BPMinigridBaseEnv, add_strategies=False, as_image=False, axis=0, generalBT=True):
+#         env_bpstrats = BPGymEnv(MinigridObsWrapper(env_bpm))
+#         self.observation_space = gym.spaces.Dict({
+#             ENV_STATE_NAME: env_bpstrats.observation_space,
+#             BTHREADS_STATE_NAME: env_bpm.observation_space[BTHREADS_STATE_NAME]
+#         })
+
+class LastObservationWrapper(gym.Wrapper):
+    def __init__(self, env):
+        super().__init__(env)
+        self.last_obs = None
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        self.last_obs = obs
+        return obs, info
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        self.last_obs = obs
+        return obs, reward, terminated, truncated, info
+
+
+
+class BPObsEnvToBPGymAdapter(BPGymEnv):
+    def __init__(self, env_bpm: BPMinigridBaseEnv,add_strategies=False, as_image=False, axis=0, generalBT=True, **kwargs):
+        self.env_bpm = LastObservationWrapper(env_bpm)
+        super().__init__(MinigridObsWrapper(self.env_bpm), add_strategies=add_strategies, as_image=as_image, axis=axis,generalBT=generalBT)
+        
+ 
+    
+class BPObsAndBPStratsEnv(gym.ObservationWrapper):
+    def __init__(self, env_bpm: BPMinigridBaseEnv,add_strategies=False, as_image=False, axis=0, generalBT=True, **kwargs):
+        bpgym_env = BPObsEnvToBPGymAdapter(env_bpm, add_strategies=add_strategies, as_image=as_image, axis=axis,generalBT=generalBT)
+        super().__init__(bpgym_env)
+        self.observation_space = gym.spaces.Dict({
+            ENV_STATE_NAME: self.observation_space,
+            BTHREADS_STATE_NAME: env_bpm.observation_space[BTHREADS_STATE_NAME]
+        })
+
+    def observation(self, observation):
+        env_state_obs = observation
+        bthreads_state_obs = self.env_bpm.last_obs[BTHREADS_STATE_NAME]
+        # print("the last obs is", bthreads_state_obs)
+        obs = {ENV_STATE_NAME: env_state_obs,
+                BTHREADS_STATE_NAME: bthreads_state_obs}
+        # print("the obs is", obs)
+        return obs

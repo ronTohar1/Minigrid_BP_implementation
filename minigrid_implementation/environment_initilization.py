@@ -7,6 +7,7 @@ from minigrid.core.constants import OBJECT_TO_IDX
 from gymnasium.wrappers.frame_stack import FrameStack
 from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_environments import *
+from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPObsAndBPStratsEnv
 from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
 
 " Regular minigrdi environments initialization functions"
@@ -43,7 +44,8 @@ def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, ad
 " Minigrid environments with BThreads observations initialization functions"
 def create_minigrid_custome_bp_env(env_name, 
                                    max_episode_steps=500, 
-                                   render_mode=None, 
+                                   render_mode=None,
+                                   add_strategies=False, 
                                    add_general_BT=False, 
                                    use_bthreads_state: bool = False,
                                    frame_stack=None):
@@ -51,7 +53,7 @@ def create_minigrid_custome_bp_env(env_name,
     name_parts = env_name.split("-")
     env_name = name_parts[1]
     if env_name == "Empty":
-        env_size = int(name_parts[2][0]) # true for doorkey and empty for now
+        env_size = int(name_parts[3][0]) # true for doorkey and (empty random) for now
         env = EmptyBPEnv(size=env_size, max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     elif env_name == "DoorKey":
         env_size = int(name_parts[2][0]) # true for doorkey and empty for now
@@ -64,6 +66,9 @@ def create_minigrid_custome_bp_env(env_name,
         env = UnlockPickupBPEnv(max_steps=max_episode_steps, use_bthreads_state=use_bthreads_state)
     else:
         raise Exception(f"Currently {env_name} is not supported")
+    
+    if add_strategies:
+        env = BPObsAndBPStratsEnv(env, add_strategies=True, as_image=True, axis=2, generalBT=add_general_BT)
     
     # env = ObjectsLocationWrapper(env)
     env = ChangeAxisWrapperCustomBPEnv(env) if use_bthreads_state else ChangeAxisWrapper(env)# for the feature extractor usage.
@@ -89,6 +94,7 @@ class ChangeAxisWrapper(gym.ObservationWrapper):
     def observation(self, observation):
         return np.swapaxes(observation, 0 , 2)
     
+# for the featrue extractor i replace the first and last channels so it is CxHxW instead of HxWxC
 class ChangeAxisWrapperCustomBPEnv(gym.ObservationWrapper):
     def __init__(self, env: gym.Env, **kwargs):
         super().__init__(env,**kwargs)

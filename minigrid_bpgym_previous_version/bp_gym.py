@@ -23,7 +23,7 @@ class BPGymEnv(ObservationWrapper):
         # initialize the bprogram containing the strategies
         if (self.add_strategies):
             self.n_bthreads = number_of_bthreads(self.env_name, add_general_bthreads=self.generalBT)
-            if as_image:
+            if as_image: # wether the gym environment observation is an image observation
                 
                 low,high,shape,type = 0, 255, env.observation_space.shape, env.observation_space.dtype
                 new_shape = list(shape)
@@ -93,3 +93,5 @@ class BPGymEnv(ObservationWrapper):
                              )
         self.bprog.reset(bprogram)
         self.bthreads_progress = bthreads_progress
+
+

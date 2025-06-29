@@ -65,6 +65,42 @@ class BPwrapper():
 	def run(self,):
 		self.bprog.run()
 
+	# This is different from in the server (bgu slurm server) because I don't want to change this file. 
+	# no real reason I just want to save it as it was but it might be really better to just change it there 
+	# too instaed of adding the super step function in the venv file of bppy....
 	def super_step(self, event: BEvent):
-		self.bprog.super_step(event)
+		# self.bprog.super_step(event)
+		self.bprog.enqueue_external_event(event)
+		event = self.bprog.next_event()
+		interrupted = False
+		while event is not None and not interrupted:
+			# if self.bprog.listener:
+				# interrupted = self.bprog.listener.event_selected(b_program=self.bprog, event=event)
 
+			self.bprog.advance_bthreads(self.bprog.tickets,event)
+			event = self.bprog.next_event()
+
+
+	# def super_step(self, external_event):
+    #     """
+    #     Performs a super step in the BProgram.
+
+    #     A super step is a single step in the BProgram that includes an external event.
+    #     The method enqueues the external event, selects the next event, and advances the bthreads.
+
+    #     Parameters
+    #     ----------
+    #     external_event : :class:`BEvent <bppy.model.b_event.BEvent>`
+    #         The external event to be enqueued.
+    #     """
+    #     self.enqueue_external_event(external_event)
+    #     event = self.next_event()
+    #     interrupted = False
+    #     while event is not None and not interrupted:
+    #         if self.listener:
+    #             interrupted = self.listener.event_selected(b_program=self, event=event)
+
+    #         self.advance_bthreads(self.tickets,event)
+    #         event = self.next_event()
+
+    #     # self.run()

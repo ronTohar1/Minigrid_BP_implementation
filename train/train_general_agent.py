@@ -25,20 +25,17 @@ def train(agent, args: BaseConfiguration):
     def make_env(args: BaseConfiguration):
         
         def make_env_func():
-            if args.use_bp:
+            if args.use_bp and not args.custom_bp_env:
                 print("using bp")
                 return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack, add_general_BT=args.add_general_BT, render_mode="rgb_array")
             else:
                 if args.custom_bp_env:
-                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, use_bthreads_state=args.use_bthreads_state, frame_stack=args.frame_stack)
+                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, add_strategies=args.use_bp, add_general_BT=args.add_general_BT, use_bthreads_state=args.use_bthreads_state, frame_stack=args.frame_stack)
                 return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack, render_mode="rgb_array")
         return make_env_func
         
     
     env = make_vec_env(make_env(args), n_envs=args.num_envs, seed=args.seed)
-    
-
-
 
     features_extractor_kwargs = dict(features_dim=args.feature_extractor_final_dim)
     if args.custom_bp_env and args.use_bthreads_state:
@@ -109,4 +106,4 @@ def train(agent, args: BaseConfiguration):
 
 
 if __name__ == '__main__':
-    train(PPO, PPOConfiguration(custom_bp_env=True, use_bthreads_state=True, rppo=False, env_id="MiniGrid-BlockedUnlockPickup-v0"))
+    train(RecurrentPPO, PPOConfiguration(custom_bp_env=True, use_bthreads_state=True, rppo=True))
