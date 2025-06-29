@@ -140,7 +140,7 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
             else:
                 if self.is_frame_stack:
                     sampled_tensor = torch.as_tensor(observation_space.sample()[None]).float()
-                    sampled_tensor = sampled_tensor.permute(0, 2, 1, 3, 4)
+                    sampled_tensor = sampled_tensor.permute(0, 2, 1, 3, 4) # this is stupid... just take shape[2]
                     n_flatten = self.cnn(sampled_tensor).shape[1]
                 else:
                     n_flatten = self.cnn(torch.as_tensor(observation_space.sample()[None]).float()).shape[1]
@@ -153,7 +153,7 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
         if self.is_dict:
             num_features = features_dim + bp_features_dim
             bp_features_shape_flatten = torch.tensor(observation_space[BTHREADS_STATE_NAME].sample()).flatten().shape[0]
-            self.bp_linear = nn.Sequential(nn.Flatten(), nn.Linear(bp_features_shape_flatten, bp_hidden_layer), nn.Linear(bp_hidden_layer, bp_features_dim), nn.ReLU())
+            self.bp_linear = nn.Sequential(nn.Flatten(), nn.Linear(bp_features_shape_flatten, bp_hidden_layer),nn.ReLU() , nn.Linear(bp_hidden_layer, bp_features_dim), nn.ReLU())
             self._features_dim = num_features
         else:
             self._features_dim = features_dim
@@ -176,3 +176,24 @@ class BPMinigridFeatureExtractor(BaseFeaturesExtractor):
             if self.is_frame_stack:
                 observations = observations.permute(0, 2, 1, 3, 4)
             return self.linear(self.cnn(observations))
+        
+# I leave bp_features dim just because training function gives it and I dont have the power to chnage it
+class BPObsOnlyFeatureExtractor(BaseFeaturesExtractor):
+    def __init__(self, observation_space: gym.spaces.Box, features_dim: int = 512, bp_hidden_layer: int = 256, bp_features_dim: int = -1) -> None:
+        super().__init__(observation_space, features_dim)
+        # I assume CxHxW images (channels first)
+        bp_features_shape_flatten = torch.tensor(observation_space.sample()).flatten().shape[0]
+        self.linear = nn.Sequential(
+            nn.Flatten(), 
+            nn.Linear(bp_features_shape_flatten, bp_hidden_layer),
+            nn.ReLU(),
+            nn.Linear(bp_hidden_layer, bp_hidden_layer),
+            nn.ReLU(),
+            nn.Linear(bp_hidden_layer, features_dim),
+            nn.ReLU())
+        
+
+    def forward(self, observations: TensorDict) -> torch.Tensor:
+        return self.linear(observations)
+        
+

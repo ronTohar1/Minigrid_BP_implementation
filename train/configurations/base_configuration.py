@@ -39,6 +39,8 @@ class BaseConfiguration:
     """Using bthread states for the observation"""
     use_bp : bool = False
     """Using the BP strategies"""
+    use_only_bp_obs: bool = False
+    add_general_BT:bool = False
 
     frame_stack: int = None
     """Stacking frames for the observation"""

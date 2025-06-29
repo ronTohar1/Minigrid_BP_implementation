@@ -48,7 +48,8 @@ def create_minigrid_custome_bp_env(env_name,
                                    add_strategies=False, 
                                    add_general_BT=False, 
                                    use_bthreads_state: bool = False,
-                                   frame_stack=None):
+                                   frame_stack=None,
+                                   bp_obs_only: bool=False):
     """Create a minigrid environment that is based on a BProgram only"""
     name_parts = env_name.split("-")
     env_name = name_parts[1]
@@ -69,9 +70,12 @@ def create_minigrid_custome_bp_env(env_name,
     
     if add_strategies:
         env = BPObsAndBPStratsEnv(env, add_strategies=True, as_image=True, axis=2, generalBT=add_general_BT)
-    
+    elif bp_obs_only:
+        env = BPObsWrapper(env)
+
     # env = ObjectsLocationWrapper(env)
-    env = ChangeAxisWrapperCustomBPEnv(env) if use_bthreads_state else ChangeAxisWrapper(env)# for the feature extractor usage.
+    if not bp_obs_only:
+        env = ChangeAxisWrapperCustomBPEnv(env) if use_bthreads_state else ChangeAxisWrapper(env)# for the feature extractor usage.
 
     if frame_stack is not None:
         env = FrameStack(env, frame_stack)
@@ -80,6 +84,17 @@ def create_minigrid_custome_bp_env(env_name,
     
 
 
+class BPObsWrapper(gym.ObservationWrapper):
+    def __init__(self, env):
+        assert isinstance(env.observation_space, gym.spaces.Dict), \
+            "This wrapper only works with Dict observation spaces"
+        assert BTHREADS_STATE_NAME in env.observation_space.spaces, \
+            "'bla' key not found in observation space"
+        super().__init__(env)
+        self.observation_space = env.observation_space.spaces[BTHREADS_STATE_NAME]        
+
+    def observation(self, observation):
+        return observation[BTHREADS_STATE_NAME]
 
 # This is if we want the channels to be the first in the shape of the observation
 # The feature extractor assumes CxHxW, and the observation is actually WxHxC after applying ImgObsWrapper and BPGymWrapper

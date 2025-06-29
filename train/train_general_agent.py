@@ -12,9 +12,26 @@ from dataclasses import asdict
 import time
 from wandb.integration.sb3 import WandbCallback
 from train.configurations import *
-from minigrid_implementation.bp_minigrid_feature_extractor import BPMinigridFeatureExtractor
+from minigrid_implementation.bp_minigrid_feature_extractor import BPMinigridFeatureExtractor, BPObsOnlyFeatureExtractor
 
 from sb3_contrib import RecurrentPPO
+import json
+
+def get_shape_str(obj):
+    if isinstance(obj, dict):
+        return {k: get_shape_str(v) for k, v in obj.items()}
+    elif hasattr(obj, 'shape'):
+        return str(obj.shape)
+    else:
+        return str(type(obj))  # fallback for non-shape objects
+    
+def shape_to_str(obj):
+    if isinstance(obj, dict):
+        return {k: shape_to_str(v) for k, v in obj.items()}
+    elif hasattr(obj, 'shape'):
+        return str(obj.shape)
+    else:
+        return str(obj)
 
 def train(agent, args: BaseConfiguration):
 
@@ -30,7 +47,8 @@ def train(agent, args: BaseConfiguration):
                 return create_minigrid_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack, add_general_BT=args.add_general_BT, render_mode="rgb_array")
             else:
                 if args.custom_bp_env:
-                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, add_strategies=args.use_bp, add_general_BT=args.add_general_BT, use_bthreads_state=args.use_bthreads_state, frame_stack=args.frame_stack)
+                    print("using custom")
+                    return create_minigrid_custome_bp_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, add_strategies=args.use_bp, add_general_BT=args.add_general_BT, use_bthreads_state=args.use_bthreads_state, frame_stack=args.frame_stack, bp_obs_only=args.use_only_bp_obs)
                 return create_minigrid_env(env_name=args.env_id, max_episode_steps=args.max_steps_per_episode, frame_stack=args.frame_stack, render_mode="rgb_array")
         return make_env_func
         
@@ -44,7 +62,25 @@ def train(agent, args: BaseConfiguration):
 
 
     config = asdict(args)
-    config["feature_extractor_cnn_architecture"] = str(BPMinigridFeatureExtractor(make_env(args)().observation_space,**features_extractor_kwargs))
+
+    
+
+
+    if args.use_only_bp_obs:
+        policy_kwargs = dict(
+            features_extractor_class=BPObsOnlyFeatureExtractor,
+            features_extractor_kwargs=features_extractor_kwargs,
+            net_arch=net_arch,
+        )
+        config["feature_extractor_cnn_architecture"] = str(BPObsOnlyFeatureExtractor(make_env(args)().observation_space,**features_extractor_kwargs))
+        print("using only bp obs")
+    else:
+        policy_kwargs = dict(
+            features_extractor_class=BPMinigridFeatureExtractor,
+            features_extractor_kwargs=features_extractor_kwargs,
+            net_arch=net_arch,
+        )
+        config["feature_extractor_cnn_architecture"] = str(BPMinigridFeatureExtractor(make_env(args)().observation_space,**features_extractor_kwargs))
 
     run = wandb.init(
         # mode="disabled",
@@ -53,15 +89,6 @@ def train(agent, args: BaseConfiguration):
         sync_tensorboard=True,  # auto-upload sb3's tensorboard metrics
         monitor_gym=False,  # auto-upload the videos of agents playing the game
     )
-
-
-
-    policy_kwargs = dict(
-        features_extractor_class=BPMinigridFeatureExtractor,
-        features_extractor_kwargs=features_extractor_kwargs,
-        net_arch=net_arch,
-    )
-
     # env = VecVideoRecorder(
     #     env,
     #     f"videos/{run.id}",
@@ -69,8 +96,12 @@ def train(agent, args: BaseConfiguration):
     #     video_length=200,
     # )
 
-    env.reset()
+    # print(env.reset().shape)
+    obs, info = env.envs[0].reset()
     run.log({"first_image": wandb.Image(env.envs[0].render())})
+    shape_dict_str = shape_to_str(get_shape_str(obs))
+    run.log({"Observation space": shape_dict_str})
+    print(f"observation shape , {shape_dict_str}")
 
     policy = args.policy
     if args.use_bthreads_state:
@@ -106,4 +137,4 @@ def train(agent, args: BaseConfiguration):
 
 
 if __name__ == '__main__':
-    train(RecurrentPPO, PPOConfiguration(custom_bp_env=True, use_bthreads_state=True, rppo=True))
+    train(PPO, PPOConfiguration(custom_bp_env=True, use_bthreads_state=True, use_only_bp_obs=True))
