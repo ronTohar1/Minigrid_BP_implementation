@@ -163,7 +163,7 @@ class BPMinigridBaseEnv(gym.Env):
         self.bp_wrapper.reset(self.get_bthreads_func(self))
 
         # This should be for the starting move.
-        self.bp_wrapper.advance_randomly() 
+        self.bp_wrapper.advance_randomly_until_done() 
 
         return self._get_observation(), {}
 
@@ -387,6 +387,7 @@ class BPMinigridBaseEnv(gym.Env):
         if object_type == ObjectTypes.KEY.value:
             return Key(self._map_args.key_color)
         if object_type == ObjectTypes.BALL.value:
+            print("the map args ball color is", self._map_args)
             return Ball(self._map_args.ball_color)
         if object_type == ObjectTypes.BOX.value:
             return minigrid_objects.Box(self._map_args.box_color)

@@ -7,17 +7,21 @@ from minigrid_implementation.utilities import *
 # allow drop and pickup alternatively only
 @bp.thread
 def object_drop_pickup_alternate(object_type: str):
+    e = yield bp.sync(waitFor=drop_object_events(object_type), state=0) # initial drop event
+    print('got drop',e)
     while True:
-        yield bp.sync(block=drop_object_events(object_type), waitFor=pickup_object_events(object_type), state=0)
-        yield bp.sync(block=pickup_object_events(object_type), waitFor=drop_object_events(object_type), state=1)
+        yield bp.sync(block=drop_object_events(object_type), waitFor=pickup_object_events(object_type), state=1)
+        yield bp.sync(block=pickup_object_events(object_type), waitFor=drop_object_events(object_type), state=2)
 
 # allows picking up the object only at the specified location.
 @bp.thread
 def object_at(i,j, object_type:str):
+    e = yield bp.sync(request=DropObject(i,j, object_type), state=0)
+    print("requested drop object at", i, j, "of type", object_type, e)
     while True:
         yield bp.sync(block=bp.EventSet(lambda e: e in pickup_at_events(i,j) and e.data["object_type"] != object_type),
-                      waitFor=bp.EventSetList([PickupObject(i,j,object_type)]), state=0)
-        e = yield bp.sync(waitFor=bp.EventSetList([drop_object_events(object_type)]), state=1)
+                      waitFor=bp.EventSetList([PickupObject(i,j,object_type)]), state=1)
+        e = yield bp.sync(waitFor=bp.EventSetList([drop_object_events(object_type)]), state=2)
         i,j = e.data["i"], e.data["j"]
         
 

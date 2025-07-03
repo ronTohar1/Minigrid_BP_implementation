@@ -71,21 +71,23 @@ def get_map_bthreads(rows, cols, objects_locations: List[Tuple[int,int]], locati
         for y in range(rows):
             if (x,y) in locations_to_exclude: # walls and non objects like a door
                 continue
-            if (x,y) not in objects_locations:
-                bthreads.append(cell(x, y, False))
-            else:
-                bthreads.append(cell(x, y, True))
+            bthreads.extend([cell_object(x, y), cell_agent(x, y)])  # cell object and cell agent bthreads
+            # if (x,y) not in objects_locations:
+                # bthreads.append(cell(x, y, False))
+            # else:
+                # bthreads.append(cell(x, y, True))
     return bthreads
 
 
 def get_agent_bthreads(initial_orientation):
-    return [rotate_from_up(initial_orientation),
+    return [
+            rotate_from_up(initial_orientation),
             rotate_from_down(initial_orientation),
             rotate_from_left(initial_orientation),
             rotate_from_right(initial_orientation), 
             move_forward_only(initial_orientation), 
             rotate_from_left(initial_orientation),
-            agent_pickup_drop_alternate(),
+            # agent_pickup_drop_alternate(),
             ]
 
 @bp.thread

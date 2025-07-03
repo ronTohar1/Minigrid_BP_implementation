@@ -46,7 +46,7 @@ class BPwrapperMinigrid():
 		chosen_event = self.ess.select(self.tickets)
 		self.choose_event(chosen_event)
 		return chosen_event
-
+	
 	def choose_event(self, event: BEvent):
 		if self.is_selectable(event):
 			self.bprog.advance_bthreads(self.bprog.tickets, event)
@@ -78,6 +78,17 @@ class BPwrapperMinigrid():
 		interrupted = False
 		while event is not None and not interrupted:
 			
+			# The only time this could be false is if the first event is not selectable (otherwise the rest are internal events that are selected by the ess so they are always selectable)
+			event_chosen = self.choose_event(event)
+			if self.bprog.listener and event_chosen:
+				interrupted = self.bprog.listener.event_selected(b_program=self.bprog, event=event)
+			event = self.bprog.next_event()
+
+	def advance_randomly_until_done(self):
+		interrupted = False
+		event = self.bprog.next_event()
+		while event is not None and not interrupted:
+			print("choosing event", event)
 			# The only time this could be false is if the first event is not selectable (otherwise the rest are internal events that are selected by the ess so they are always selectable)
 			event_chosen = self.choose_event(event)
 			if self.bprog.listener and event_chosen:

@@ -71,12 +71,12 @@ def move_forward_only(initial_orientation):
         if e in move_event:
             location = [e.data["i"], e.data["j"]]
 
-# agent is able to drop and pick object alternately only
-@bp.thread
-def agent_pickup_drop_alternate():
-    """
-    B-thread that alternates between picking up and dropping objects.
-    """
-    while True:
-        e = yield bp.sync(waitFor=pickup_event, block=drop_event, state=0)
-        yield bp.sync(waitFor=drop_event, block=pickup_event, state=1)
+# # agent is able to drop and pick object alternately only
+# @bp.thread
+# def agent_pickup_drop_alternate():
+#     """
+#     B-thread that alternates between picking up and dropping objects.
+#     """
+#     while True:
+#         e = yield bp.sync(waitFor=pickup_event, block=drop_event, state=0)
+#         yield bp.sync(waitFor=drop_event, block=pickup_event, state=1)
