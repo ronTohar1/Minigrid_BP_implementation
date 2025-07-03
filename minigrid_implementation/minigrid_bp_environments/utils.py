@@ -116,6 +116,7 @@ def object_place_updater(env: BPMinigridBaseEnv):
     while True:
         e = yield bp.sync(waitFor=bp.EventSetList([pickup_event, drop_event]))
         if e in drop_event:
+            print("Object place updater: dropping object", e.data["object_type"], "at", (e.data["i"], e.data["j"]))
             env.update_object_location((e.data["i"], e.data["j"]), e.data["object_type"], remove=False)
         else:
             env.update_object_location((e.data["i"], e.data["j"]), e.data["object_type"], remove=True)  # Key is picked up, remove it

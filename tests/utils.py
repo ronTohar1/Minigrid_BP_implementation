@@ -109,7 +109,7 @@ def extract_map_args_from_minigrid_env(env: MiniGridEnv) -> MapArguments:
                                 ball_color=ball_color,
                                 box_color=box_color
                             )
-    
+    print("created map args from minigrid env", env_map_args)
     return env_map_args
     
 
