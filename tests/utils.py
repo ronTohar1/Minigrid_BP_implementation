@@ -8,6 +8,9 @@ from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env impor
 from minigrid_implementation.utilities import ACTIONS_INDICES, INT_TO_DIR
 from minigrid.minigrid_env import MiniGridEnv
 
+import IPython
+from IPython.display import clear_output
+
 def measure_time_for_steps(env, num_steps=5000):
     terminated, truncated = False, False
     start_time = time()
@@ -35,7 +38,8 @@ def render_env(env):
     ax.axis('off')
     plt.show()
 
-def show_images_side_by_side(img1, img2):
+def show_images_side_by_side(img1, img2, clear=False):
+    clear_output(wait=True) if clear else None
     fig, ax = plt.subplots(1, 2, figsize=(10, 5))
     ax[0].imshow(img1)
     ax[0].axis('off')
@@ -45,10 +49,10 @@ def show_images_side_by_side(img1, img2):
     ax[1].set_title("Env 2")
     plt.show()    
 
-def render_envs_side_by_side(env1, env2):
+def render_envs_side_by_side(env1, env2, clear: bool = False):
     img1 = env1.render()
     img2 = env2.render()
-    show_images_side_by_side(img1, img2)
+    show_images_side_by_side(img1, img2, clear=clear)
 
 def find_same_starting_position_seed(env, obs, num_steps=10000):
     for i in tqdm(range(num_steps), desc="Finding seed with same starting position"):
@@ -264,4 +268,74 @@ def check_envs_same(env1: MiniGridEnv, env2: BPMinigridBaseEnv, num_steps=1000, 
             # print("env1 is key at", env1.key_location)
 
             return False
+    return True
+
+def check_envs_same_interactive(env1: MiniGridEnv, env2: BPMinigridBaseEnv, num_steps=1000, render: bool = True):
+    """
+    Step through two environments interactively, asking for user actions each step,
+    and checking that they behave identically. Renders and prints differences if found.
+    """
+    
+
+    action_names = {v: k for k, v in ACTIONS_INDICES.items()}  # Reverse lookup
+
+    obs1, info = env1.reset(seed=np.random.randint(0, 10000))
+    obs2, info = env2.reset(default_map_args=extract_map_args_from_minigrid_env(env1))
+
+    def display_difference(msg):
+        print(f"Difference found: {msg}")
+        render_envs_side_by_side(env1, env2, clear=False)
+        return False
+
+    if not np.all(obs1 == obs2):
+        print("Initial observations differ.")
+        if render:
+            render_envs_side_by_side(env1, env2, clear=True)
+            indices_differ = np.argwhere(obs1 != obs2)
+            print("difference in", indices_differ)
+        print(obs1, obs2)
+
+    curr_step = 0
+    terminated1 = terminated2 = truncated1 = truncated2 = False
+
+    for i in range(num_steps):
+        if render:
+            show_images_side_by_side(env1.render(), env2.render(), clear=True)
+
+        if (terminated1 and terminated2) or (truncated1 and truncated2):
+            curr_seed = np.random.randint(0, 10000)
+            obs1, info = env1.reset(seed=curr_seed)
+            obs2, info = env2.reset(default_map_args=extract_map_args_from_minigrid_env(env1))
+            curr_step = 0
+            print("\n--- Environments reset ---")
+
+        # Prompt user for action
+        print(f"\nStep {curr_step + 1} — Choose action:")
+        for idx, name in ACTIONS_INDICES.items():
+            print(f"  {idx}: {name}")
+        try:
+            action = int(input("Enter action index: "))
+        except ValueError:
+            print("Invalid input, must be an integer.")
+            continue
+        if action not in ACTIONS_INDICES:
+            print("Invalid action index.")
+            continue
+
+        curr_step += 1
+
+        obs1, reward1, terminated1, truncated1, info1 = env1.step(action)
+        obs2, reward2, terminated2, truncated2, info2 = env2.step(action)
+
+        if reward1 != reward2:
+            return display_difference(f"rewards differ: {reward1} vs {reward2}")
+        if terminated1 != terminated2:
+            return display_difference(f"termination flags differ: {terminated1} vs {terminated2}")
+        if truncated1 != truncated2:
+            return display_difference(f"truncation flags differ: {truncated1} vs {truncated2}")
+        if not np.all(obs1 == obs2):
+            print("Observation mismatch after action:", ACTIONS_INDICES[action])
+            return display_difference("observations differ")
+
+    print("Environments match for all steps.")
     return True

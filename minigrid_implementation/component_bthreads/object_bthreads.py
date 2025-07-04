@@ -21,21 +21,43 @@ def object_at(i,j, object_type:str):
         i,j = e.data["i"], e.data["j"]
         
 
-# bthread for allowing to pickup a key only if we are infront
+# bthread for allowing to pickup a object only if we are infront
 @bp.thread
 def object_pickup_if_infront(i,j, initial_orientation):
     orientation = initial_orientation
     object_location = [i,j]
+    agent_location = None
 
     e = yield bp.sync(waitFor=move_event, state=0) # initial move event
+    picked_up = False
 
     while True:
-        if e in move_event:
-            agent_location = [e.data["i"], e.data["j"]]
-        if e in rotate_event:
-            orientation = e.data["orientation"]
-        forward_location = get_forward_location(agent_location, orientation)
-        if all(forward_location == object_location):
-            e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event]), state=1) # no block as we are infront of key
+        if e in drop_event:
+            picked_up = False
+            object_location = [e.data["i"], e.data["j"]]
+
+        agent_location, orientation, forward_location = updated_agent_location(e, agent_location, orientation)
+        if not picked_up and all(forward_location == object_location):
+            e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event, pickup_at_events(*object_location)]), state=1) # no block as we are infront of key
+            picked_up = e in pickup_event
         else:
-            e = yield bp.sync(block=pickup_at_events(i,j), waitFor=bp.EventSetList([move_event, rotate_event]), state=2) # not infront of key
+            e = yield bp.sync(block=pickup_at_events(*object_location), 
+                              waitFor=bp.EventSetList([move_event, rotate_event, drop_event]), 
+                              state=2) # not infront of key
+
+
+@bp.thread
+def objects_in_env(object_types: List[str]):
+    objects_not_in_env = [object_type.value for object_type in ObjectTypes if object_type.value not in object_types]
+    objects_not_in_env = set(objects_not_in_env)  # Use a set for faster membership testing
+
+    while True:
+        yield bp.sync(block=bp.EventSet(lambda e: (e in pickup_event or e in drop_event) and e.data["object_type"] in objects_not_in_env), state=BTHREAD_IGNORE_STATE)
+
+def updated_agent_location(e, agent_location, orientation):
+    if e in move_event:
+        agent_location = [e.data["i"], e.data["j"]]
+    elif e in rotate_event:
+        orientation = e.data["orientation"]
+    forward_location = get_forward_location(agent_location, orientation)
+    return agent_location, orientation, forward_location

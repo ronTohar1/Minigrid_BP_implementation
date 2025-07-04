@@ -28,9 +28,9 @@ agent_actions_event_set = bp.EventSetList([move_event,
 
 # make enum class for object types
 class ObjectTypes(Enum):
+    BOX = "box"
     KEY = "key"
     BALL = "ball"
-    BOX = "box"
     
 # i,j is not really row,col but rather x,y style. 
 # This happened because sadly I discovered that minigrid use x,y and didn't have the will power to change it everywhere.
