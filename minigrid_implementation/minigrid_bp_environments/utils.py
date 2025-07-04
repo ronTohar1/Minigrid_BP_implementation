@@ -33,7 +33,7 @@ def get_object_bthreads(object_location, initial_orientation, object_type):
     i,j = object_location
     object_bthread=[
                  object_drop_pickup_alternate(object_type), 
-                 object_pickup_if_infront(i,j, initial_orientation),
+                #  object_pickup_if_infront(i,j, initial_orientation),
                  object_at(i,j, object_type)
                 ]
     return object_bthread
@@ -85,6 +85,7 @@ def get_agent_bthreads(initial_orientation):
             rotate_from_right(initial_orientation), 
             move_forward_only(initial_orientation), 
             rotate_from_left(initial_orientation),
+            agent_pickup_drop_infront_only(initial_orientation),
             agent_pickup_drop_alternate(),
             ]
 
@@ -175,6 +176,7 @@ def get_doorkey_bp_program(env: BPMinigridBaseEnv):
                 agent_bthreads +
                 door_bthreads  + 
                 key_bthreads   +
+                [objects_in_env([ObjectTypes.KEY.value])] +
                 [agent_location_updater(env), agent_orientation_updater(env)]+
                 [object_place_updater(env)]+
                 [door_state_updater(env)] 
@@ -226,6 +228,7 @@ def get_unlock_bp_program(env: BPMinigridBaseEnv):
                 agent_bthreads +
                 door_bthreads  + 
                 key_bthreads   +
+                [objects_in_env([ObjectTypes.KEY.value])] +
                 [terminate_when_door_open(*door_location)] +
                 [agent_location_updater(env), agent_orientation_updater(env)]+
                 [object_place_updater(env)]+
@@ -280,6 +283,7 @@ def get_unlock_pickup_bp_program(env: BPMinigridBaseEnv):
                 agent_bthreads +
                 door_bthreads  + 
                 key_bthreads   +
+                [objects_in_env([ObjectTypes.BOX.value, ObjectTypes.KEY.value])] +
                 [terminate_when_picked_up(*pickup_goal_location)] +
                 [agent_location_updater(env), agent_orientation_updater(env)]+
                 [object_place_updater(env)]+
@@ -337,6 +341,7 @@ def get_blocked_unlock_pickup_bp_program(env: BPMinigridBaseEnv):
                 agent_bthreads +
                 door_bthreads  + 
                 key_bthreads   +
+                [objects_in_env([ObjectTypes.BOX.value, ObjectTypes.BALL.value, ObjectTypes.KEY.value])] +
                 [terminate_when_picked_up(*pickup_goal_location)] +
                 [agent_location_updater(env), agent_orientation_updater(env)]+
                 [object_place_updater(env)]+

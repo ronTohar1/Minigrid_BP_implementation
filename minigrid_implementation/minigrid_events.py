@@ -28,9 +28,9 @@ agent_actions_event_set = bp.EventSetList([move_event,
 
 # make enum class for object types
 class ObjectTypes(Enum):
-    KEY = "key"
     BALL = "ball"
     BOX = "box"
+    KEY = "key"
     
 # i,j is not really row,col but rather x,y style. 
 # This happened because sadly I discovered that minigrid use x,y and didn't have the will power to change it everywhere.
@@ -95,7 +95,7 @@ def convert_action_to_bevent(action: int, current_location, current_orientation:
         return [DropObject(forward_location[0], forward_location[1], object_type.value) for object_type in ObjectTypes]
     
     elif ACTIONS_INDICES[action] == "toggle":
-        return [Open(*forward_location), Close(*forward_location)]
+        return [Open(*forward_location), Close(*forward_location)] + [PickupObject(forward_location[0], forward_location[1], ObjectTypes.BOX.value)]
     
     elif ACTIONS_INDICES[action] == "done":
         return Done()

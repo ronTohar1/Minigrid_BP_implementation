@@ -1,3 +1,4 @@
+from typing import Tuple
 import bppy as bp
 from minigrid_implementation.minigrid_events import *
 from minigrid_implementation.utilities import *
@@ -80,3 +81,26 @@ def agent_pickup_drop_alternate():
     while True:
         e = yield bp.sync(waitFor=pickup_event, block=drop_event, state=0)
         yield bp.sync(waitFor=drop_event, block=pickup_event, state=1)
+
+@bp.thread
+def agent_pickup_drop_infront_only(initial_orientation: Orientation):
+    """
+    B-thread that alternates between picking up and dropping objects.
+    """
+    agent_location = None
+    orientation = initial_orientation
+    e = yield bp.sync(waitFor=move_event, state=BTHREAD_IGNORE_STATE) # starting move event
+    while True:
+        forward_location, agent_location, orientation = updated_agent_location(e, agent_location, orientation)
+        e = yield bp.sync(waitFor=bp.EventSetList([move_event, rotate_event]), 
+                          block=bp.EventSet(lambda e: (e in drop_event or e in pickup_event) and not all(forward_location == (e.data["i"], e.data["j"]))), state=BTHREAD_IGNORE_STATE)
+
+
+
+def updated_agent_location(e, agent_location: Tuple[int, int], orientation: str) -> Tuple[int, int]:
+    if e in move_event:
+        agent_location = [e.data["i"], e.data["j"]]
+    if e in rotate_event:
+        orientation = e.data["orientation"]
+    forward_location = get_forward_location(agent_location, orientation)
+    return forward_location, agent_location, orientation

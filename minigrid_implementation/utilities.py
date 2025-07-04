@@ -77,6 +77,7 @@ def get_forward_location(current_location, orientation):
     return current_location + DIR_TO_VEC[orientation]
 
 
+
 def get_allowed_orientations(current_orientation):
     if current_orientation == Orientation.UP or current_orientation == Orientation.DOWN:
         return [Orientation.LEFT, Orientation.RIGHT]
