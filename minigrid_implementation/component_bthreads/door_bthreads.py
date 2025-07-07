@@ -13,6 +13,7 @@ def door(i,j):
 @bp.thread
 def door_at(i, j):
     open_door_at_other_locations_event_set = bp.EventSet(lambda e: (e in open_event) and not (e == Open(i,j)))
+    # open_door_at_other_locations_event_set = bp.EventSet(lambda e: (e in open_event or e in close_event) and not (e.data["i"] == i and e.data["j"] == j))
     close_door_at_other_locations_event_set = bp.EventSet(lambda e: (e in close_event) and not (e == Close(i,j)))
     yield bp.sync(block=bp.EventSetList([open_door_at_other_locations_event_set, 
                                          close_door_at_other_locations_event_set]), state=BTHREAD_IGNORE_STATE)
