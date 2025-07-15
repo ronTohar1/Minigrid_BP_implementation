@@ -1,0 +1,10 @@
+PPO_BUP Performance Analysis
+==================================================
+
+          Observation Type Early Slope Steps to 0.2 Steps to 0.3 Steps to 0.4 Steps to 0.5 Steps to 0.9 Performance @ 1M Performance @ 3M Performance @ 5M Percent Runs > 0.8
+               frame-stack      -0.000            ∞            ∞            ∞            ∞            ∞            0.000            0.001            0.001               0.0%
+                  original       0.000            ∞            ∞            ∞            ∞            ∞            0.000            0.001            0.000               0.0%
+               bp-obs only       0.533       20.6e5       27.9e5       40.8e5            ∞            ∞            0.018            0.320            0.422              42.2%
+         bp-obs + original       0.570       18.2e5       23.3e5       36.4e5            ∞            ∞            0.033            0.372            0.474              50.0%
+     Original + Strategies       0.043            ∞            ∞            ∞            ∞            ∞            0.001            0.008            0.057               3.1%
+bp obs + original + strats       0.668       14.7e5       17.9e5       22.1e5       32.1e5            ∞            0.069            0.492            0.559              58.3%

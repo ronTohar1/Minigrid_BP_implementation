@@ -1,0 +1,7 @@
+Observation Type,Early Slope,Steps to 0.2,Steps to 0.3,Steps to 0.4,Steps to 0.5,Steps to 0.9,Performance @ 1M,Performance @ 3M,Performance @ 5M,Percent Runs > 0.8
+frame-stack,0.156,50.0e5,∞,∞,∞,∞,0.005,0.040,0.198,15.4%
+original,1.235,23.9e5,26.1e5,28.3e5,30.5e5,44.4e5,0.003,0.481,0.931,67.2%
+bp-obs only,0.790,3.8e5,4.4e5,4.9e5,5.4e5,8.5e5,0.940,0.953,0.957,100.0%
+bp-obs + original,0.647,4.3e5,4.9e5,5.6e5,6.2e5,17.9e5,0.824,0.954,0.963,100.0%
+Original + Strategies,1.014,8.5e5,9.8e5,11.5e5,12.8e5,22.0e5,0.306,0.950,0.958,100.0%
+bp obs + original + strats,0.795,3.8e5,4.3e5,4.8e5,5.4e5,8.7e5,0.943,0.959,0.960,100.0%

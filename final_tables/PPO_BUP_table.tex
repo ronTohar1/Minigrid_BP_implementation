@@ -1,0 +1,19 @@
+\begin{table}[h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Observation Type & S to 0.3 & S to 0.4 & R @ 1M & R @ 3M & R @ 5M & \% Runs $>$ 0.8 \\
+\midrule
+frame-stack & $\infty$ & $\infty$ & 0 & 0.001 & 0.001 & 0.0\% \\
+original & $\infty$ & $\infty$ & 0 & 0.001 & 0 & 0.0\% \\
+bp-obs only & 27.9e5 & 40.8e5 & 0.018 & 0.32 & 0.422 & 42.2\% \\
+bp-obs + original & 23.3e5 & 36.4e5 & 0.033 & 0.372 & 0.474 & 50.0\% \\
+Original + Strategies & $\infty$ & $\infty$ & 0.001 & 0.008 & 0.057 & 3.1\% \\
+bp obs + original + strats & \textbf{17.9e5} & \textbf{22.1e5} & \textbf{0.069} & \textbf{0.492} & \textbf{0.559} & \textbf{58.3\%} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{PPO BUP Performance Analysis across observation types. S to 0.3/0.4: number of steps to reach mean reward of 0.3/0.4. R @ 1M/3M/5M: mean reward at 1M/3M/5M steps. \% Runs $>$ 0.8: percentage of runs that achieved mean reward $>$ 0.8.}
+\label{tab:ppobup}
+\end{table}
