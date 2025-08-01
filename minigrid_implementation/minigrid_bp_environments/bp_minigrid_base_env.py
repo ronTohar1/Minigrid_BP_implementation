@@ -4,7 +4,7 @@ from bppy.gym import *
 import numpy as np
 import random
 # from utilities import *
-from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
+from minigrid_bpstrats_gym.bp_gym import BPGymEnv
 from minigrid_implementation.bp_wrapper_minigrid import BPwrapperMinigrid
 from minigrid_implementation.component_bthreads import *
 from minigrid_implementation.component_bthreads.map_bthreads import *

@@ -1,7 +1,6 @@
 from typing import Union
-from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
 from minigrid_implementation.environment_initilization import create_minigrid_bp_env, create_minigrid_env, create_minigrid_custome_bp_env
-from stable_baselines3 import A2C, DQN, PPO, SAC
+from stable_baselines3 import PPO
 from stable_baselines3.common.env_util import make_vec_env
 import tyro
 from train.configurations.dqn_configuration import DQNConfiguration
@@ -14,8 +13,6 @@ from wandb.integration.sb3 import WandbCallback
 from train.configurations import *
 from minigrid_implementation.bp_minigrid_feature_extractor import BPMinigridFeatureExtractor, BPObsOnlyFeatureExtractor
 
-from sb3_contrib import RecurrentPPO
-import json
 
 def get_shape_str(obj):
     if isinstance(obj, dict):
@@ -63,8 +60,6 @@ def train(agent, args: BaseConfiguration):
 
     config = asdict(args)
 
-    
-
 
     if args.use_only_bp_obs:
         policy_kwargs = dict(
@@ -89,6 +84,8 @@ def train(agent, args: BaseConfiguration):
         sync_tensorboard=True,  # auto-upload sb3's tensorboard metrics
         monitor_gym=False,  # auto-upload the videos of agents playing the game
     )
+
+    # For video recording of the agent
     # env = VecVideoRecorder(
     #     env,
     #     f"videos/{run.id}",
@@ -96,7 +93,6 @@ def train(agent, args: BaseConfiguration):
     #     video_length=200,
     # )
 
-    # print(env.reset().shape)
     obs, info = env.envs[0].reset()
     run.log({"first_image": wandb.Image(env.envs[0].render())})
     shape_dict_str = shape_to_str(get_shape_str(obs))

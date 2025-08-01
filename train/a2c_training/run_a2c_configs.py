@@ -1,10 +1,6 @@
 import subprocess
 import argparse
-import os
 from dataclasses import asdict
-import tyro
-from train.configurations.dqn_configuration import DQNConfiguration
-import itertools
 import random
 
 def run_config(args, slow=False, num_runs=1):
@@ -20,7 +16,7 @@ def run_config(args, slow=False, num_runs=1):
         
     for i in range(num_runs):
         if slow:
-            os.system('sbatch --qos=achiya --partition=rtx2080 ' + 'train.sh ' + run_string)
+            pass
         else:
             r = subprocess.run(['sbatch','train.sh', run_string])
     print(run_string)

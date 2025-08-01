@@ -4,16 +4,8 @@ from bppy import *
 
 from minigrid_implementation.custome_ess import MinigridCustomeESS
 from minigrid_implementation.utilities import *
-# from util import *
 import torch
 import torch.nn.functional as F
-
-
-
-# from eventsUtilities import EventHandler
-
-# event_handler = EventHandler()
-
 
 class BPwrapperMinigrid():
 	def __init__(self):

@@ -5,7 +5,7 @@ import numpy as np
 import gymnasium as gym
 from minigrid.core.constants import OBJECT_TO_IDX
 from gymnasium.wrappers.frame_stack import FrameStack
-from minigrid_bpgym_previous_version.bp_gym import BPGymEnv
+from minigrid_bpstrats_gym.bp_gym import BPGymEnv
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_environments import *
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPObsAndBPStratsEnv
 from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
