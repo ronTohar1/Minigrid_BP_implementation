@@ -65,9 +65,6 @@ class BPwrapper():
 	def run(self,):
 		self.bprog.run()
 
-	# This is different from in the server (bgu slurm server) because I don't want to change this file. 
-	# no real reason I just want to save it as it was but it might be really better to just change it there 
-	# too instaed of adding the super step function in the venv file of bppy....
 	def super_step(self, event: BEvent):
 		# self.bprog.super_step(event)
 		self.bprog.enqueue_external_event(event)
