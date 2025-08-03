@@ -68,22 +68,11 @@ def main():
         for t in range(args.times):
             param_space["seed"] = [np.random.randint(0, 10000)]
             agent_random_configuration = {key: random.choice(values) for key, values in param_space.items()}
-            # agent_random_configuration2 = {key: random.choice(values) for key, values in param_space.items()}
             agent_random_configuration['exp_name'] = param_space['exp_name'][i]
             agent_random_configuration['env_id'] = param_space['env_id'][i]
 
-            # agent_random_configuration2["seed"] = agent_random_configuration["seed"]
-            # agent_random_configuration2["add_general_BT"] = not agent_random_configuration2["add_general_BT"]
-            # agent_random_configuration2["use_bp"] = not agent_random_configuration2["use_bp"]
-            # agent_random_configuration2["use_bthreads_state"] = False
-            # agent_random_configuration2["custom_bp_env"] = False
-            # agent_random_configuration2["use_bthreads_state"] = not agent_random_configuration2["use_bthreads_state"]
-            # agent_random_configuration2["custom_bp_env"] = not agent_random_configuration2["custom_bp_env"]
-            
             print("Starting to run config\n", agent_random_configuration)
             run_config(agent_random_configuration, slow, num_runs)
-            # print("Starting to run config2\n", agent_random_configuration2)
-            # run_config(agent_random_configuration2, slow, num_runs)
 
 
 
