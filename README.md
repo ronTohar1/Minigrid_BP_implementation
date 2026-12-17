@@ -58,6 +58,8 @@ python analysis/plot_learning_curves.py --algo PPO
 python analysis/make_tables.py summary --algo PPO
 python analysis/make_tables.py performance --algo PPO
 python analysis/make_tables.py env-tables --envs PPO_UP PPO_BUP
+python analysis/fetch_runs.py configs --algo PPO A2C         # needed for --exclude-mislabeled
+python analysis/make_tables.py summary --algo PPO --exclude-mislabeled   # outputs get an _excl suffix
 python analysis/bp_feature_analysis.py --model_path <model.zip> --env_id MiniGrid-DoorKey-8x8-v0
 ```
 

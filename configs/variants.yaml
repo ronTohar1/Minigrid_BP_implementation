@@ -5,6 +5,7 @@
 # Note: in each PPO_*_final wandb project, 3 of 16 runs labeled "BP-observation + Original" and 3 labeled
 # "BP-obs + Original + Strategies" were launched with custom_bp_env=false, so they trained without the
 # b-thread state (an earlier sweep version). Their labels come from flags, not from what actually ran.
+# analysis/plot_learning_curves.py and make_tables.py take --exclude-mislabeled to drop them.
 variants:
   original:
     label: Original

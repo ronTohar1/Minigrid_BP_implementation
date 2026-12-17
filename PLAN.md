@@ -230,5 +230,5 @@ Each experiment lists the variants it ran (`original`, `bp_obs`, `original_strat
 - Diagrams in `docs/diagrams/` include `.jpg` renders for diagrams that have no PDF.
 - Found while checking configs: in each `PPO_*_final` project, 3 of 16 runs labeled "BP-observation + Original"
   and 3 labeled "BP-obs + Original + Strategies" ran with `custom_bp_env=false` (no b-thread state). The
-  analysis labels runs by flags, so these count toward the BP variants. The analysis code is ported unchanged;
-  whether to drop them is an open question for the paper.
+  analysis labels runs by flags, so these count toward the BP variants. The analysis code is ported unchanged
+  (default output identical to the paper's); `--exclude-mislabeled` drops these runs, writing `_excl` outputs.

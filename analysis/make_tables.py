@@ -26,10 +26,10 @@ PM = " ± "
 
 
 # ---------------------------------------------------------------- summary (notebook cell 3)
-def summary_table(algo: str, last_n: int = 10) -> pd.DataFrame:
+def summary_table(algo: str, last_n: int = 10, exclude_mislabeled: bool = False) -> pd.DataFrame:
     mean_t, std_t = pd.DataFrame(index=L.LABELS), pd.DataFrame(index=L.LABELS)
     for env, projects in L.PROJECTS[algo].items():
-        df = load_canonical_env(algo, env)
+        df = load_canonical_env(algo, env, exclude_mislabeled)
         if df.empty:
             continue
         df = with_labels(df)
@@ -80,10 +80,10 @@ def perf_at(steps: pd.Series, mean: pd.Series, target):
     return mean.iloc[int(np.argmin(np.abs(steps.values - target)))]
 
 
-def performance_table(algo: str) -> pd.DataFrame:
+def performance_table(algo: str, exclude_mislabeled: bool = False) -> pd.DataFrame:
     rows = []
     for project in [p for ps in L.PROJECTS[algo].values() for p in ps[:1]]:
-        df = load_project(project)
+        df = load_project(project, exclude_mislabeled)
         if df is None or df.empty:
             continue
         limit = L.STEP_LIMITS.get(L.short(project))
@@ -201,40 +201,44 @@ def main():
     ap.add_argument("what", choices=["summary", "performance", "env-tables"])
     ap.add_argument("--algo", default="PPO", choices=list(L.PROJECTS))
     ap.add_argument("--envs", nargs="*", default=["PPO_UP", "PPO_BUP"], help="env-tables: projects to tabulate")
+    ap.add_argument("--exclude-mislabeled", action="store_true",
+                    help="drop runs labeled BP-obs that ran without the b-thread state (see analysis/data.py)")
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
+    x = a.exclude_mislabeled
+    suffix = "_excl" if x else ""
     out = a.out or sub_dir("tables")
     out.mkdir(parents=True, exist_ok=True)
 
     if a.what == "summary":
-        t = summary_table(a.algo)
+        t = summary_table(a.algo, exclude_mislabeled=x)
         print(t.to_string())
         tex = t.apply(bold_max, axis=0, result_type="expand").to_latex(
             index=True, escape=False, column_format="l" + "c" * len(t.columns),
             caption="Mean ± Std reward across environments, with improvement over Original.",
             label="tab:obs_perf_summary")
-        t.to_csv(out / f"{a.algo}_summary.csv")
-        (out / f"{a.algo}_summary.tex").write_text(tex, encoding="utf-8")
+        t.to_csv(out / f"{a.algo}_summary{suffix}.csv")
+        (out / f"{a.algo}_summary{suffix}.tex").write_text(tex, encoding="utf-8")
         print(f"wrote {out / f'{a.algo}_summary.csv'} and .tex")
     elif a.what == "performance":
-        t = performance_table(a.algo)
+        t = performance_table(a.algo, exclude_mislabeled=x)
         print(t.to_string(index=False))
-        t.to_csv(out / f"{a.algo}_performance_analysis.csv", index=False)
-        print(f"wrote {out / f'{a.algo}_performance_analysis.csv'}")
+        t.to_csv(out / f"{a.algo}_performance_analysis{suffix}.csv", index=False)
+        print(f"wrote {out / f'{a.algo}_performance_analysis{suffix}.csv'}")
     else:
         algo = a.envs[0].split("_")[0]
-        perf_path = out / f"{algo}_performance_analysis.csv"
-        perf = pd.read_csv(perf_path) if perf_path.exists() else performance_table(algo)
+        perf_path = out / f"{algo}_performance_analysis{suffix}.csv"
+        perf = pd.read_csv(perf_path) if perf_path.exists() else performance_table(algo, exclude_mislabeled=x)
         for env in a.envs:
             t = env_table(perf, env)
             if t.empty:
                 print(f"no rows for {env}")
                 continue
-            t.to_csv(out / f"{env}_table.csv", index=False)
-            (out / f"{env}_table.txt").write_text(f"{env} Performance Analysis\n{'=' * 50}\n\n{t.to_string(index=False)}",
+            t.to_csv(out / f"{env}_table{suffix}.csv", index=False)
+            (out / f"{env}_table{suffix}.txt").write_text(f"{env} Performance Analysis\n{'=' * 50}\n\n{t.to_string(index=False)}",
                                                   encoding="utf-8")
-            (out / f"{env}_table.tex").write_text(env_latex(out / f"{env}_table.csv", env), encoding="utf-8")
-            print(f"wrote {env}_table.csv/.txt/.tex in {out}")
+            (out / f"{env}_table{suffix}.tex").write_text(env_latex(out / f"{env}_table{suffix}.csv", env), encoding="utf-8")
+            print(f"wrote {env}_table{suffix}.csv/.txt/.tex in {out}")
 
 
 if __name__ == "__main__":

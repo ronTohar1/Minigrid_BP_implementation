@@ -50,8 +50,9 @@ def save_legend(handles, names, path, fmt):
     plt.close(fig)
 
 
-def plot_project(project, out_dir, fmt="pdf", use_smoothing=True):
-    df = load_project(project)
+def plot_project(project, out_dir, fmt="pdf", use_smoothing=True, exclude_mislabeled=False):
+    df = load_project(project, exclude_mislabeled)
+    suffix = "_excl" if exclude_mislabeled else ""
     if df is None or df.empty:
         return None
     agg = df.groupby(["cfg_group", "global_step"])[L.METRIC].agg(["mean", "std", "count"]).reset_index()
@@ -85,13 +86,13 @@ def plot_project(project, out_dir, fmt="pdf", use_smoothing=True):
     plt.yticks(fontsize=20)
     handles, names = plt.gca().get_legend_handles_labels()
     if handles:
-        save_legend(handles, names, out_dir / f"{name}_legend.{fmt}", fmt)
+        save_legend(handles, names, out_dir / f"{name}_legend{suffix}.{fmt}", fmt)
     limit = L.STEP_LIMITS.get(name)
     if limit is not None and (df["step"] <= limit).any():
         plt.xlim(0, df.loc[df["step"] <= limit, "global_step"].max())
     plt.gca().yaxis.get_offset_text().set_fontsize(50)
     plt.tight_layout()
-    path = out_dir / f"{name}_results.{fmt}"
+    path = out_dir / f"{name}_results{suffix}.{fmt}"
     plt.savefig(path, bbox_inches="tight", format=fmt)
     plt.close()
     print(f"wrote {path}")
@@ -104,13 +105,15 @@ def main():
     ap.add_argument("--projects", nargs="*", help="project names (default: first project of each env of --algo)")
     ap.add_argument("--format", default="pdf", choices=["pdf", "png", "svg"])
     ap.add_argument("--no-smooth", action="store_true")
+    ap.add_argument("--exclude-mislabeled", action="store_true",
+                    help="drop runs labeled BP-obs that ran without the b-thread state (see analysis/data.py)")
     ap.add_argument("--out", type=Path, default=None, help="default <BPM_OUTPUT_DIR>/figures")
     a = ap.parse_args()
     projects = a.projects or [ps[0] for ps in L.PROJECTS[a.algo or "A2C"].values()]
     out = a.out or sub_dir("figures")
     out.mkdir(parents=True, exist_ok=True)
     for p in projects:
-        plot_project(p, out, a.format, not a.no_smooth)
+        plot_project(p, out, a.format, not a.no_smooth, a.exclude_mislabeled)
 
 
 if __name__ == "__main__":

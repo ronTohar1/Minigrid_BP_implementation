@@ -44,7 +44,8 @@ Everything written goes under `BPM_OUTPUT_DIR` (env var or the gitignored `.env`
 - bppy is pinned to 1.0.2. `bp/bppy_compat.py` vendors `super_step`, which the cluster env had patched in.
 - Variant labels come from flags (`analysis/labels.py:interpret_label`). In the `PPO_*_final` wandb projects,
   3 of 16 runs in each of the two "BP-obs + Original" variants had `custom_bp_env=false` and so trained without
-  the b-thread state; see `configs/variants.yaml`.
+  the b-thread state; see `configs/variants.yaml`. The analysis keeps them by default (paper numbers);
+  `--exclude-mislabeled` on `plot_learning_curves.py` / `make_tables.py` drops them (`analysis/data.py`).
 
 ## Cluster (BGU Slurm)
 
