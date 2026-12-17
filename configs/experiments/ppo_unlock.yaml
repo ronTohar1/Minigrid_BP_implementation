@@ -1,0 +1,29 @@
+# Paper experiment: PPO on MiniGrid-Unlock-v0. Hyperparameters are those of every run in wandb project
+# rontoh1/PPO_Unlock_final (16 runs per variant). exp_name is the wandb project new runs log to;
+# it is deliberately not the paper project.
+description: PPO MiniGrid-Unlock-v0, paper setting (PPO_Unlock_final)
+algo: ppo
+seeds: 16
+variants: [original, frame_stack, rppo, original_strategies, bp_obs, bp_obs_original, bp_obs_original_strategies]
+config:
+  exp_name: PPO_Unlock_reorg
+  env_id: MiniGrid-Unlock-v0
+  total_timesteps: 1000000
+  num_envs: 16
+  max_steps_per_episode: 500
+  policy: MlpPolicy
+  network_architecture: "[256,256]"
+  feature_extractor_final_dim: 512
+  bp_hidden_layer: 256
+  bp_features_dim: 256
+  learning_rate: 1.0e-4
+  n_steps: 1024
+  batch_size: 512
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.98
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 1.0
+  target_kl: null

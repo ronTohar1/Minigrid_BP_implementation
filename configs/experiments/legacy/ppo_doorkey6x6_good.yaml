@@ -1,0 +1,30 @@
+# Converted from train/ppo_training/config_files/config_ppo_doorkey6x6_good.yaml (a wandb config export). Not a paper setting.
+# Dropped keys the PPO config has no field for: normalize_advantage
+description: legacy ppo_doorkey6x6_good
+algo: ppo
+config:
+  exp_name: PPO_solve_custom_bp_doorkey_6x6_second
+  seed: 1
+  save_model: false
+  verbose: 1
+  env_id: MiniGrid-DoorKey-6x6-v0
+  total_timesteps: 1000000
+  num_envs: 6
+  network_architecture: '[256,128]'
+  feature_extractor_final_dim: 256
+  policy: MlpPolicy
+  use_bp: false
+  learning_rate: 0.001
+  n_steps: 2048
+  batch_size: 64
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.1
+  vf_coef: 1.0
+  max_grad_norm: 1.0
+  target_kl: null
+  n_epochs: 10
+  use_sde: false
+  sde_sample_freq: -1
+  custom_bp_env: 'False'

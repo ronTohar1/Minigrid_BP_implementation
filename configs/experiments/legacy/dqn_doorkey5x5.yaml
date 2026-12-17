@@ -1,0 +1,22 @@
+# Converted from train/dqn_training/config_files/dqn_door_key_5x5.yaml (a wandb config export). Not a paper setting.
+# Dropped keys the DQN config has no field for: end_e, start_e, target_network_frequency, train_frequency
+description: legacy dqn_doorkey5x5
+algo: dqn
+config:
+  exp_name: experiment_dk_5_new_FE_16
+  seed: 1
+  save_model: false
+  verbose: 0
+  env_id: MiniGrid-DoorKey-5x5-v0
+  total_timesteps: 1000000
+  learning_rate: 0.001
+  num_envs: 6
+  buffer_size: 20000
+  gamma: 0.99
+  tau: 0.7
+  batch_size: 512
+  exploration_fraction: 0.6
+  learning_starts: 10000
+  network_architecture: '[64]'
+  feature_extractor_final_dim: 256
+  policy: CnnPolicy

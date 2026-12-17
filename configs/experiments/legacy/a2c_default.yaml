@@ -1,0 +1,28 @@
+# Converted from train/a2c_training/config_files/config.yaml (a wandb config export). Not a paper setting.
+description: legacy a2c_default
+algo: a2c
+config:
+  exp_name: A2C_doorkey_8x8_find_best_alot_steps_really_2
+  seed: 1
+  save_model: false
+  verbose: 0
+  env_id: MiniGrid-DoorKey-8x8-v0
+  total_timesteps: 8000000
+  num_envs: 6
+  network_architecture: '[256,128]'
+  feature_extractor_final_dim: 512
+  policy: CnnPolicy
+  max_steps_per_episode: 1250
+  use_bp: true
+  learning_rate: 1.0e-05
+  n_steps: 5
+  gamma: 0.95
+  gae_lambda: 1.0
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 1.0
+  rms_prop_eps: 1.0e-06
+  use_rms_prop: true
+  use_sde: false
+  sde_sample_freq: -1
+  normalize_advantage: 'False'

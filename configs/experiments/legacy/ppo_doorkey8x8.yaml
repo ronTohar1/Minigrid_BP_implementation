@@ -1,0 +1,29 @@
+# Converted from train/ppo_training/config_files/config_ppo_doorkey8x8.yaml (a wandb config export). Not a paper setting.
+# Dropped keys the PPO config has no field for: normalize_advantage
+description: legacy ppo_doorkey8x8
+algo: ppo
+config:
+  exp_name: PPO_solve_doorkey_8x8
+  seed: 1
+  save_model: false
+  verbose: 1
+  env_id: MiniGrid-DoorKey-8x8-v0
+  total_timesteps: 3000000
+  num_envs: 6
+  network_architecture: '[256,256]'
+  feature_extractor_final_dim: 512
+  policy: MlpPolicy
+  use_bp: false
+  learning_rate: 0.0001
+  n_steps: 4096
+  batch_size: 128
+  gamma: 0.99
+  gae_lambda: 0.98
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 1.0
+  max_grad_norm: 1.0
+  target_kl: null
+  n_epochs: 10
+  use_sde: false
+  sde_sample_freq: -1

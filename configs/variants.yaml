@@ -1,0 +1,30 @@
+# Observation variants from the paper. Each variant is a set of config flags applied on top of an
+# experiment's `config:`. Flag sets are the ones in the paper sweep (train/ppo_training/run_ppo_configs.py,
+# agent_config1..7); labels match analysis/labels.py.
+#
+# Note: in each PPO_*_final wandb project, 3 of 16 runs labeled "BP-observation + Original" and 3 labeled
+# "BP-obs + Original + Strategies" were launched with custom_bp_env=false, so they trained without the
+# b-thread state (an earlier sweep version). Their labels come from flags, not from what actually ran.
+# analysis/plot_learning_curves.py and make_tables.py take --exclude-mislabeled to drop them.
+variants:
+  original:
+    label: Original
+    flags: {}
+  frame_stack:
+    label: Frame-Stack
+    flags: {frame_stack: 4}
+  rppo:
+    label: RPPO
+    flags: {rppo: true}
+  original_strategies:
+    label: Original + Strategies
+    flags: {use_bp: true, add_general_BT: true}
+  bp_obs:
+    label: BP-observation
+    flags: {custom_bp_env: true, use_bthreads_state: true, use_only_bp_obs: true}
+  bp_obs_original:
+    label: BP-observation + Original
+    flags: {custom_bp_env: true, use_bthreads_state: true}
+  bp_obs_original_strategies:
+    label: BP-obs + Original + Strategies
+    flags: {custom_bp_env: true, use_bthreads_state: true, use_bp: true, add_general_BT: true}
