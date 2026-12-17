@@ -3,8 +3,8 @@
 #SBATCH --account=achiya
 #SBATCH --partition=cpu
 #SBATCH --cpus-per-task=2
-#SBATCH --mem=4G
-#SBATCH --time=00:45:00
+#SBATCH --mem=2G
+#SBATCH --time=00:20:00
 #SBATCH --output=%x-%j.out
 # Usage, from the repo clone: sbatch --output=$HOME/bpminigrid_outputs/slurm/%x-%j.out scripts/slurm/test.sbatch [pytest args]
 set -euo pipefail

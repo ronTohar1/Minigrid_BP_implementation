@@ -57,7 +57,7 @@ It records `pip freeze` before and after in `~/bpminigrid_outputs/env/`.
 Never compute on the login node: everything beyond git, ls/cat, squeue/sacct/scancel, scp and tiny file
 operations goes through `sbatch`. Submit from the clone directory.
 
-Tests (CPU, 2 cores, 4G, 45 min):
+Tests (CPU, 2 cores, 2G, 20 min; the full suite takes ~4.5 min and peaks at 1.3G RSS):
 
 ```bash
 cd ~/BPMiniGrid/Minigrid_BP_github
