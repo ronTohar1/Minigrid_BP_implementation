@@ -1,6 +1,6 @@
 import bppy as bp
-from minigrid_implementation.minigrid_events import *
-from minigrid_implementation.utilities import *
+from bpminigrid.bp.events import *
+from bpminigrid.common import *
 
 # Can rotate only 90 degrees
 # @bp.thread

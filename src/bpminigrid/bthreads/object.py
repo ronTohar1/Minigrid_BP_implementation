@@ -1,7 +1,7 @@
 from typing import Tuple
 import bppy as bp
-from minigrid_implementation.minigrid_events import *
-from minigrid_implementation.utilities import *
+from bpminigrid.bp.events import *
+from bpminigrid.common import *
 
 
 # allow drop and pickup alternatively only

@@ -1,5 +1,5 @@
-from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPMinigridBaseEnv
-from minigrid_implementation.minigrid_bp_environments.utils import get_doorkey_bp_program, get_unlock_bp_program, get_empty_env_bprogram, get_blocked_unlock_pickup_bp_program, get_unlock_pickup_bp_program
+from bpminigrid.envs.base import BPMinigridBaseEnv
+from bpminigrid.envs.programs import get_doorkey_bp_program, get_unlock_bp_program, get_empty_env_bprogram, get_blocked_unlock_pickup_bp_program, get_unlock_pickup_bp_program
 from gymnasium.envs.registration import EnvSpec
 
 class DoorKeyBPEnv(BPMinigridBaseEnv):

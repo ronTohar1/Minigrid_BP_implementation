@@ -1,6 +1,6 @@
 from typing import Union
-from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
-from minigrid_implementation.environment_initilization import create_minigrid_bp_env, create_minigrid_env, create_minigrid_custome_bp_env
+from bpminigrid.features.minigrid_cnn import MinigridFeaturesExtractor
+from bpminigrid.envs.factory import create_minigrid_bp_env, create_minigrid_env, create_minigrid_custome_bp_env
 from stable_baselines3 import A2C, DQN, PPO, SAC
 from stable_baselines3.common.env_util import make_vec_env
 import tyro
@@ -12,7 +12,7 @@ from dataclasses import asdict
 import time
 from wandb.integration.sb3 import WandbCallback
 from train.configurations import *
-from minigrid_implementation.bp_minigrid_feature_extractor import BPMinigridFeatureExtractor, BPObsOnlyFeatureExtractor
+from bpminigrid.features.extractors import BPMinigridFeatureExtractor, BPObsOnlyFeatureExtractor
 
 from sb3_contrib import RecurrentPPO
 import json

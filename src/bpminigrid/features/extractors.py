@@ -6,7 +6,7 @@
 # from stable_baselines3.common.type_aliases import TensorDict
 # import gymnasium as gym
 
-# from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
+# from bpminigrid.common import BTHREADS_STATE_NAME, ENV_STATE_NAME
 # # BTHREADS_STATE_NAME = "bthreads_state"
 # # ENV_STATE_NAME = "env_state"
 
@@ -91,7 +91,7 @@ import torch.nn as nn
 from stable_baselines3.common.type_aliases import TensorDict
 import gymnasium as gym
 
-from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
+from bpminigrid.common import BTHREADS_STATE_NAME, ENV_STATE_NAME
 # BTHREADS_STATE_NAME = "bthreads_state"
 # ENV_STATE_NAME = "env_state"
 

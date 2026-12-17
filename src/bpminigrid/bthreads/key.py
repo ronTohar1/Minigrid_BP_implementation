@@ -1,6 +1,6 @@
 # import bppy as bp
-# from minigrid_implementation.minigrid_events import *
-# from minigrid_implementation.utilities import *
+# from bpminigrid.bp.events import *
+# from bpminigrid.common import *
 
 # # A Key is an object that we can pick up. we can pick up only one object at a time
 # # so we just keep track of the current i,j and wether we dropped or picked up an object

@@ -4,20 +4,20 @@ from bppy.gym import *
 import numpy as np
 import random
 # from utilities import *
-from minigrid_bpstrats_gym.bp_gym import BPGymEnv
-from minigrid_implementation.bp_wrapper_minigrid import BPwrapperMinigrid
-from minigrid_implementation.component_bthreads import *
-from minigrid_implementation.component_bthreads.map_bthreads import *
-from minigrid_implementation.component_bthreads.agent_bthreads import *
-from minigrid_implementation.component_bthreads.key_bthreads import *
-from minigrid_implementation.component_bthreads.door_bthreads import *
+from bpminigrid.bp.bp_gym import BPGymEnv
+from bpminigrid.bp.program_wrapper import BPwrapperMinigrid
+from bpminigrid.bthreads import *
+from bpminigrid.bthreads.map import *
+from bpminigrid.bthreads.agent import *
+from bpminigrid.bthreads.key import *
+from bpminigrid.bthreads.door import *
 # from minigrid_implementation.state_bthreads.empty_env_state import EmptyEnv
 import gymnasium as gym
 
-from minigrid_implementation.custome_ess import MinigridCustomeESS
-from minigrid_implementation.minigrid_events import agent_actions_event_set
-from minigrid_implementation.utilities import *
-from minigrid_implementation.minigrid_constants import *
+from bpminigrid.bp.ess import MinigridCustomeESS
+from bpminigrid.bp.events import agent_actions_event_set
+from bpminigrid.common import *
+from bpminigrid.constants import *
 from minigrid.core.grid import Grid
 from minigrid.core.world_object import Goal, Door, Key, Ball
 import minigrid.core.world_object as minigrid_objects

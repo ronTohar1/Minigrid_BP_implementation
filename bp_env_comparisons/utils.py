@@ -4,8 +4,8 @@ from matplotlib import pyplot as plt
 import numpy as np
 from tqdm import tqdm
 
-from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPMinigridBaseEnv, MapArguments
-from minigrid_implementation.utilities import ACTIONS_INDICES, INT_TO_DIR
+from bpminigrid.envs.base import BPMinigridBaseEnv, MapArguments
+from bpminigrid.common import ACTIONS_INDICES, INT_TO_DIR
 from minigrid.minigrid_env import MiniGridEnv
 
 import IPython

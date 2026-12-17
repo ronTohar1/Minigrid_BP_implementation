@@ -5,10 +5,10 @@ import numpy as np
 import gymnasium as gym
 from minigrid.core.constants import OBJECT_TO_IDX
 from gymnasium.wrappers.frame_stack import FrameStack
-from minigrid_bpstrats_gym.bp_gym import BPGymEnv
-from minigrid_implementation.minigrid_bp_environments.bp_minigrid_environments import *
-from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPObsAndBPStratsEnv
-from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
+from bpminigrid.bp.bp_gym import BPGymEnv
+from bpminigrid.envs.minigrid_bp import *
+from bpminigrid.envs.base import BPObsAndBPStratsEnv
+from bpminigrid.common import BTHREADS_STATE_NAME, ENV_STATE_NAME
 from minigrid.wrappers import SymbolicObsWrapper
 
 " Regular minigrdi environments initialization functions"

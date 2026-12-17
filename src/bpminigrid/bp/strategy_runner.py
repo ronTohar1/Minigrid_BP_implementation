@@ -1,4 +1,4 @@
-from minigrid_bpstrats_gym.bppy_compat import super_step as bppy_super_step
+from bpminigrid.bp.bppy_compat import super_step as bppy_super_step
 from bppy import *
 # from util import *
 

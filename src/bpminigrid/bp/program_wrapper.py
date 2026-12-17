@@ -1,10 +1,10 @@
-from minigrid_bpstrats_gym.bppy_compat import super_step as bppy_super_step
+from bpminigrid.bp.bppy_compat import super_step as bppy_super_step
 from time import time
 from typing import List
 from bppy import *
 
-from minigrid_implementation.custome_ess import MinigridCustomeESS
-from minigrid_implementation.utilities import *
+from bpminigrid.bp.ess import MinigridCustomeESS
+from bpminigrid.common import *
 # from util import *
 import torch
 import torch.nn.functional as F

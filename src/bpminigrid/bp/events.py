@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import List, Union
 import bppy as bp
-from minigrid_implementation.utilities import ACTIONS, ACTIONS_INDICES, get_forward_location, Orientation
+from bpminigrid.common import ACTIONS, ACTIONS_INDICES, get_forward_location, Orientation
 
 # defining the internal events for the environment
 move_event = bp.EventSet(lambda e: e.name.startswith("Move"))
