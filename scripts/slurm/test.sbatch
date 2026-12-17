@@ -8,7 +8,8 @@
 #SBATCH --output=%x-%j.out
 # Usage, from the repo clone: sbatch --output=$HOME/bpminigrid_outputs/slurm/%x-%j.out scripts/slurm/test.sbatch [pytest args]
 set -euo pipefail
-export PYTHONDONTWRITEBYTECODE=1 WANDB_MODE=disabled
+# PYTEST_DISABLE_PLUGIN_AUTOLOAD: BPM has unrelated pytest plugins (libtmux) that break under pytest>=8.
+export PYTHONDONTWRITEBYTECODE=1 WANDB_MODE=disabled PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 module load anaconda >/dev/null 2>&1
 source activate BPM
 echo "job=$SLURM_JOB_ID host=$(hostname) commit=$(git rev-parse --short HEAD)"
