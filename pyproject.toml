@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bpminigrid"
+version = "0.1.0"
+description = "Behavioral Programming (bppy) + MiniGrid reinforcement learning (BPRL)"
+readme = "README.md"
+requires-python = ">=3.10"
+# Ranges include the versions in the cluster `BPM` env (torch 2.0.1, SB3 2.0.0,
+# gymnasium 0.28.1, minigrid 2.3.0, numpy 1.25), which produced the paper results.
+dependencies = [
+    "numpy>=1.24,<2",
+    "torch>=2.0",
+    "gymnasium>=0.28,<0.30",
+    "minigrid>=2.3,<2.4",
+    "stable-baselines3>=2.0,<2.4",
+    "sb3-contrib>=2.0,<2.4",
+    "bppy==1.0.2",
+    "setuptools<81",  # z3 (via bppy) still imports pkg_resources
+    "tyro>=0.9",
+    "pyyaml>=6",
+    "wandb>=0.18",
+    "tensorboard",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+analysis = ["pandas>=2.0", "matplotlib>=3.7", "seaborn>=0.13", "scipy>=1.10", "pyarrow"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["minigrid_implementation*", "minigrid_bpstrats_gym*", "minigrid_bp_strategies*", "feature_extractors*", "train*"]
+namespaces = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: longer tests (training smoke tests)"]

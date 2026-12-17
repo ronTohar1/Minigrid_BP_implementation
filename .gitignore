@@ -159,3 +159,15 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 /models
+
+# ---- bpminigrid: outputs never live in the repo (see BPM_OUTPUT_DIR in .env) ----
+/models
+wandb/
+wandb_logs*/
+tensorboard/
+outputs/
+*.out
+.env
+# IDE
+.idea/
+.vscode/
