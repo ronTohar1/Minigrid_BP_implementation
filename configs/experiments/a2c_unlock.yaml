@@ -1,0 +1,27 @@
+# Paper experiment: A2C on MiniGrid-Unlock-v0. Hyperparameters are those of the runs in wandb project
+# rontoh1/A2C_unlock. exp_name is the wandb project new runs log to; it is deliberately not the paper project.
+description: A2C MiniGrid-Unlock-v0, paper setting (A2C_unlock)
+algo: a2c
+seeds: 15
+variants: [original, frame_stack, original_strategies, bp_obs, bp_obs_original, bp_obs_original_strategies]
+config:
+  exp_name: A2C_unlock_reorg
+  env_id: MiniGrid-Unlock-v0
+  total_timesteps: 3000000
+  num_envs: 16
+  max_steps_per_episode: 500
+  policy: CnnPolicy
+  network_architecture: "[512,512]"
+  feature_extractor_final_dim: 512
+  bp_hidden_layer: 256
+  bp_features_dim: 256
+  learning_rate: 5.0e-4
+  n_steps: 128
+  gamma: 0.99
+  gae_lambda: 1.0
+  ent_coef: 0.05
+  vf_coef: 0.5
+  max_grad_norm: 1.0
+  rms_prop_eps: 1.0e-5
+  use_rms_prop: true
+  normalize_advantage: true

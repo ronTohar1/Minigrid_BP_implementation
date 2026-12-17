@@ -55,10 +55,10 @@ def test_unknown_key_rejected():
         make_config("ppo", {"learning_rte": 1e-4})
 
 
-EXPERIMENTS = sorted((Path(__file__).parents[1] / "configs" / "experiments").glob("*.yaml"))
+EXPERIMENTS = sorted((Path(__file__).parents[1] / "configs" / "experiments").rglob("*.yaml"))
 
 
-@pytest.mark.parametrize("path", EXPERIMENTS, ids=[p.stem for p in EXPERIMENTS])
+@pytest.mark.parametrize("path", EXPERIMENTS, ids=[p.parent.name + "/" + p.stem for p in EXPERIMENTS])
 def test_experiment_configs_resolve(path):
     import yaml
     exp = yaml.safe_load(path.read_text())
@@ -67,5 +67,7 @@ def test_experiment_configs_resolve(path):
         cfg = resolve_run(path, variant=v, seed=0)
         assert cfg.algo == exp["algo"]
         if v is not None:
-            for k, val in variants[v]["flags"].items():
+            expected = {**variants[v]["flags"], **(exp.get("variant_config") or {}).get(v, {})}
+            for k, val in expected.items():
                 assert getattr(cfg, k) == val, (path.name, v, k)
+    assert set(exp.get("variant_config") or {}) <= set(exp.get("variants") or []), "variant_config names unknown variants"

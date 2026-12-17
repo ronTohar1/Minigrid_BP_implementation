@@ -192,7 +192,8 @@ def resolve_run(config_path: Union[str, Path], variant: Optional[str] = None, se
     """Experiment YAML (+ variant, seed, overrides) -> config dataclass.
 
     Experiment YAML keys: algo, config (dict of fields), variants (list of names from
-    configs/variants.yaml, optional), seeds (optional). A plain run YAML is just algo + config.
+    configs/variants.yaml, optional), variant_config ({variant: {field: value}}, optional, applied after
+    the variant's flags), seeds (optional). A plain run YAML is just algo + config.
     """
     exp = load_yaml(config_path)
     values = dict(exp.get("config", {}))
@@ -201,6 +202,7 @@ def resolve_run(config_path: Union[str, Path], variant: Optional[str] = None, se
         if allowed is not None and variant not in allowed:
             raise KeyError(f"variant {variant!r} not in {config_path} (has {allowed})")
         values.update(load_variants()[variant]["flags"])
+        values.update((exp.get("variant_config") or {}).get(variant, {}))
     if seed is not None:
         values["seed"] = seed
     values.update(overrides or {})
