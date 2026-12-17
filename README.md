@@ -1,47 +1,71 @@
 # BPRL: Behavioral Programming Reinforcement Learning
 
-**BPRL** integrates **Behavioral Programming (BP)** with Reinforcement Learning (RL) by enriching agent observations with **BP-observations**—structured representations of the current states of b-threads. This project allows the DRL agent to leverage procedural knowledge, and to implement strategies defined in a BP model during training and evaluation.
----
-## 🚀 Requirements
+**BPRL** integrates **Behavioral Programming (BP)** with reinforcement learning by enriching agent observations
+with **BP-observations**: structured representations of the current states of b-threads. The agent can use
+procedural knowledge, and strategies defined in a BP model, during training and evaluation. Experiments use
+MiniGrid environments and Stable-Baselines3 (PPO, RecurrentPPO, A2C).
 
-Install dependencies:
+## Install
+
+Python 3.10 or 3.11. The pinned versions match the cluster environment the paper runs used.
 
 ```bash
-pip install -r requirements.txt
+conda create -n bpm python=3.11
+conda activate bpm
+pip install -e ".[dev,analysis]"
+cp .env.example .env          # then set BPM_OUTPUT_DIR
 ```
 
----
+All outputs (wandb runs, tensorboard logs, models, figures, tables, caches) go to `BPM_OUTPUT_DIR`
+(default `~/bpminigrid_outputs`), never into the repository.
 
-## 🎓 Running Experiments
+## Layout
 
-All training scripts and configurations live under the `train` directory.
+```
+src/bpminigrid/     library: bp/ (BP program, strategies, bppy compat), bthreads/, envs/ (BP MiniGrid envs, factory),
+                    features/ (feature extractors), training/ (config dataclasses + one train loop), paths.py
+configs/            variants.yaml (the paper's observation variants), experiments/*.yaml (paper settings),
+                    experiments/legacy/ (old one-off configs)
+scripts/            train.py, sweep.py, slurm/*.sbatch
+analysis/           paper figures and tables as CLI scripts
+notebooks/          exploration only
+tests/              env reference/equivalence tests, training smoke tests
+docs/               cluster.md, diagrams/
+```
 
-### PPO Experiments
+## Train
 
-- **Directory**: `train/ppo_training/`  
-- **Default Config**: `train/configurations/ppo_configuration.py`  
-- **Run**:
+```bash
+# one run: an experiment, one variant, one seed
+python scripts/train.py --config configs/experiments/ppo_doorkey8x8.yaml --variant bp_obs --seed 3
+# quick local check, no wandb
+python scripts/train.py --algo ppo --set env_id=MiniGrid-DoorKey-6x6-v0 total_timesteps=20000 wandb_mode=disabled
+# print the resolved config without training
+python scripts/train.py --config configs/experiments/ppo_unlock.yaml --variant bp_obs_original --print-config
+```
 
-  ```bash
-  python train/ppo_training/train_agent.py
-  ```
+Variants (`configs/variants.yaml`): `original`, `frame_stack`, `rppo`, `original_strategies`, `bp_obs`,
+`bp_obs_original`, `bp_obs_original_strategies`.
 
-- **To customize**: edit the configuration inside `train/ppo_training/run_ppo_configs`, then:
+On the cluster, `scripts/sweep.py` expands an experiment into one `sbatch` job per variant and seed (dry run
+by default; `--submit` sends them). See [docs/cluster.md](docs/cluster.md).
 
-  ```bash
-  python train/ppo_training/run_ppo_configs.py
-  ```
-- This was used for training on a Slurm server, so you will need to adjust for your own needs if necessary.
+## Analysis
 
-- A2C experiments are structured the same way but in `a2c_training` folder.
+```bash
+python analysis/fetch_runs.py history --algo PPO A2C       # cache wandb histories under BPM_OUTPUT_DIR/cache
+python analysis/plot_learning_curves.py --algo PPO
+python analysis/make_tables.py summary --algo PPO
+python analysis/make_tables.py performance --algo PPO
+python analysis/make_tables.py env-tables --envs PPO_UP PPO_BUP
+python analysis/bp_feature_analysis.py --model_path <model.zip> --env_id MiniGrid-DoorKey-8x8-v0
+```
 
----
+## Test
 
-## 🧩 BP-Enhanced MiniGrid
+```bash
+pytest                # env reference + equivalence tests, training smoke tests
+```
 
-BP-Implementation of MiniGrid environments is in `minigrid_implementation/`:
-
-- **`component_bthreads/`**  
-  Houses individual b-threads (implementing the behvaiors of doors, keys, etc.) that encapsulate discrete game logic.
-- **`bp_minigrid_environments.py`**  
-  Composes and instantiates MiniGrid environments by combining the relevant b-threads.
+`tests/reference/` holds recorded env trajectories from the code the paper used; `tests/test_env_reference.py`
+checks the envs still reproduce them exactly.

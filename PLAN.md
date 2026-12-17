@@ -215,3 +215,20 @@ Each experiment lists the variants it ran (`original`, `bp_obs`, `original_strat
 4. **Diagrams** (`diagrams/*.drawio` + pdf from bpgym-training): put them in `docs/diagrams/`, or leave them out of the repo?
 5. **Local env:** create a local conda env `bpm` (Python 3.11, ~2 GB with CPU torch)? Or run everything on the cluster?
 6. **Cluster env changes:** OK to `pip install -e .`, `pytest`, and upgrade `wandb` in `BPM` with a small sbatch job? (Alternative: a new env `BPM2`, leaving `BPM` untouched.)
+
+## 8. As implemented: deviations from this plan
+
+- `bp/bp_gym.py` keeps its name (not `gym.py`, which would shadow `gymnasium`-style imports in tooling).
+- `constants.py` stays separate from `common.py` (the old `minigrid_constants` / `utilities` split).
+- The MiniGrid CNN is in `features/minigrid_cnn.py` instead of being merged into `features/extractors.py`.
+- No `configs/algo/` or `configs/env/`: each paper experiment is one full YAML in `configs/experiments/`,
+  plus `configs/variants.yaml` for the observation variants. Every experiment x variant was checked field by
+  field against the wandb configs of the paper runs (`PPO_*_final`, `A2C_*`).
+- The canonical code is the old cluster copy (decision in §7), not GitHub main: main diverged on drop actions in
+  DoorKey/Unlock and its BP observations differ. `bp/bppy_compat.py` vendors the `BProgram.super_step` patch the
+  cluster's bppy had.
+- Diagrams in `docs/diagrams/` include `.jpg` renders for diagrams that have no PDF.
+- Found while checking configs: in each `PPO_*_final` project, 3 of 16 runs labeled "BP-observation + Original"
+  and 3 labeled "BP-obs + Original + Strategies" ran with `custom_bp_env=false` (no b-thread state). The
+  analysis labels runs by flags, so these count toward the BP variants. The analysis code is ported unchanged;
+  whether to drop them is an open question for the paper.
