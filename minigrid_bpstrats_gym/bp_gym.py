@@ -11,6 +11,7 @@ from minigrid_bpstrats_gym.bp_events import *
 
 class BPGymEnv(ObservationWrapper):
     def __init__(self, env, add_strategies=False, as_image=False, axis=0, generalBT=True,**kwargs): # Expecting an environment with a gymnasium interface
+        # axis is the axis to concatenate the bthreads' observations to (Channels axis).
         super().__init__(env, **kwargs)
         self.add_strategies = add_strategies
         # self.env = env
@@ -23,7 +24,7 @@ class BPGymEnv(ObservationWrapper):
         # initialize the bprogram containing the strategies
         if (self.add_strategies):
             self.n_bthreads = number_of_bthreads(self.env_name, add_general_bthreads=self.generalBT)
-            if as_image: # wether the gym environment observation is an image observation
+            if as_image:
                 
                 low,high,shape,type = 0, 255, env.observation_space.shape, env.observation_space.dtype
                 new_shape = list(shape)
@@ -46,9 +47,13 @@ class BPGymEnv(ObservationWrapper):
         if not self.as_image:
             return (env_obs, bp_obs)
         else:
+            # print("observation ", self.observation_space)
             new_shape = list(self.observation_space.shape)
             new_shape[self.axis] = self.n_bthreads
             new_shape = tuple(new_shape)
+            # print("bp_obs", bp_obs.shape)
+            # print("new shape", new_shape)
+            # print("env_obs", env_obs.shape)
             bp_obs = np.reshape(bp_obs, new_shape)
             return np.concatenate((env_obs, bp_obs), axis=self.axis)
 
@@ -89,9 +94,7 @@ class BPGymEnv(ObservationWrapper):
         bthreads, bthreads_progress = create_strategies(observation_shape, self.env_name, add_general_bthreads=self.generalBT)
         bprogram = BProgram(bthreads=bthreads,
                              event_selection_strategy=SimpleEventSelectionStrategy(),
-                             listener=PrintBProgramRunnerListener(),
+                            #  listener=PrintBProgramRunnerListener(),
                              )
         self.bprog.reset(bprogram)
         self.bthreads_progress = bthreads_progress
-
-

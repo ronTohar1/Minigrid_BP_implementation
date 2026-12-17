@@ -1,11 +1,20 @@
+from minigrid_bpstrats_gym.bppy_compat import super_step as bppy_super_step
 from time import time
 from typing import List
 from bppy import *
 
 from minigrid_implementation.custome_ess import MinigridCustomeESS
 from minigrid_implementation.utilities import *
+# from util import *
 import torch
 import torch.nn.functional as F
+
+
+
+# from eventsUtilities import EventHandler
+
+# event_handler = EventHandler()
+
 
 class BPwrapperMinigrid():
 	def __init__(self):
@@ -63,7 +72,7 @@ class BPwrapperMinigrid():
 		self.bprog.run()
 
 	def super_step(self, event: BEvent):
-		self.bprog.super_step(event)
+		bppy_super_step(self.bprog, event)
 
 	# Super step with internal action. This means it could be blocked so we need to check it.
 	def super_step_internal(self, event: BEvent):

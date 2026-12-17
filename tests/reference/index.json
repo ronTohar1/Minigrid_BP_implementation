@@ -1,0 +1,512 @@
+{
+ "BlockedUnlockPickup__bpgym_strats": {
+  "digest": "fb83b3429f30d4b8",
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "episodes": 6,
+  "factory": "bp",
+  "kwargs": {
+   "add_general_BT": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "BlockedUnlockPickup__custom": {
+  "digest": "586485d044127719",
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "BlockedUnlockPickup__custom_bp_obs_only": {
+  "digest": "ec0c0ddd3a640bfd",
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "bp_obs_only": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "BlockedUnlockPickup__custom_bthreads": {
+  "digest": "74e054096768a103",
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "BlockedUnlockPickup__custom_bthreads_strats": {
+  "digest": "4df0d16699bf04bf",
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "BlockedUnlockPickup__custom_strats": {
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "error": "AssertionError: This wrapper only works with Dict observation spaces",
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true
+  }
+ },
+ "BlockedUnlockPickup__plain": {
+  "digest": "4807f62bb45db44e",
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "BlockedUnlockPickup__plain_framestack3": {
+  "digest": "757b1093e61a0c7a",
+  "env_id": "MiniGrid-BlockedUnlockPickup-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {
+   "frame_stack": 3
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-6x6__bpgym_strats": {
+  "digest": "94250a74285e9503",
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "episodes": 6,
+  "factory": "bp",
+  "kwargs": {
+   "add_general_BT": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-6x6__custom": {
+  "digest": "f4def4df17d4004e",
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-6x6__custom_bp_obs_only": {
+  "digest": "b87df5f172469144",
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "bp_obs_only": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-6x6__custom_bthreads": {
+  "digest": "e75328c7d78c270d",
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-6x6__custom_bthreads_strats": {
+  "digest": "1486094908757dfa",
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-6x6__custom_strats": {
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "error": "AssertionError: This wrapper only works with Dict observation spaces",
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true
+  }
+ },
+ "DoorKey-6x6__plain": {
+  "digest": "774758298cb63f5b",
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-6x6__plain_framestack3": {
+  "digest": "d0fc578abb753d84",
+  "env_id": "MiniGrid-DoorKey-6x6-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {
+   "frame_stack": 3
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-8x8__bpgym_strats": {
+  "digest": "67f34cecc79cc922",
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "episodes": 6,
+  "factory": "bp",
+  "kwargs": {
+   "add_general_BT": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-8x8__custom": {
+  "digest": "008f93474b8691a8",
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-8x8__custom_bp_obs_only": {
+  "digest": "6e9d6684cfaac5a0",
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "bp_obs_only": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-8x8__custom_bthreads": {
+  "digest": "b5eb30551cf163dc",
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-8x8__custom_bthreads_strats": {
+  "digest": "0f2d3c25adb82a43",
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-8x8__custom_strats": {
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "error": "AssertionError: This wrapper only works with Dict observation spaces",
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true
+  }
+ },
+ "DoorKey-8x8__plain": {
+  "digest": "a9b9d8a34fb83ed6",
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "DoorKey-8x8__plain_framestack3": {
+  "digest": "1f9ebe1956883a0c",
+  "env_id": "MiniGrid-DoorKey-8x8-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {
+   "frame_stack": 3
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Empty-Random-6x6__bpgym_strats": {
+  "digest": "0bcf92420dab7099",
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "episodes": 6,
+  "factory": "bp",
+  "kwargs": {
+   "add_general_BT": true
+  },
+  "reward_sum": 0.86,
+  "steps": 306
+ },
+ "Empty-Random-6x6__custom": {
+  "digest": "380be2b6b28b3a90",
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {},
+  "reward_sum": 0.71,
+  "steps": 306
+ },
+ "Empty-Random-6x6__custom_bp_obs_only": {
+  "digest": "3dcd08b9a6bf1588",
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "bp_obs_only": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.71,
+  "steps": 306
+ },
+ "Empty-Random-6x6__custom_bthreads": {
+  "digest": "aa589443b6b572dc",
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.71,
+  "steps": 306
+ },
+ "Empty-Random-6x6__custom_bthreads_strats": {
+  "digest": "682efae8c4e4797e",
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Empty-Random-6x6__custom_strats": {
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "error": "AssertionError: This wrapper only works with Dict observation spaces",
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true
+  }
+ },
+ "Empty-Random-6x6__plain": {
+  "digest": "2e8dc8747e88daab",
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "episodes": 7,
+  "factory": "minigrid",
+  "kwargs": {},
+  "reward_sum": 1.9649999999999999,
+  "steps": 307
+ },
+ "Empty-Random-6x6__plain_framestack3": {
+  "digest": "dee43f7e67e973dd",
+  "env_id": "MiniGrid-Empty-Random-6x6-v0",
+  "episodes": 7,
+  "factory": "minigrid",
+  "kwargs": {
+   "frame_stack": 3
+  },
+  "reward_sum": 1.9649999999999999,
+  "steps": 307
+ },
+ "UnlockPickup__bpgym_strats": {
+  "digest": "0664ce0cadbb75c9",
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "episodes": 6,
+  "factory": "bp",
+  "kwargs": {
+   "add_general_BT": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "UnlockPickup__custom": {
+  "digest": "0d7af33a1351f7d4",
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "UnlockPickup__custom_bp_obs_only": {
+  "digest": "17426445cdb3cb56",
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "bp_obs_only": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "UnlockPickup__custom_bthreads": {
+  "digest": "86e35c79dfccf5ab",
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "UnlockPickup__custom_bthreads_strats": {
+  "digest": "c61fc296fdf95be7",
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "UnlockPickup__custom_strats": {
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "error": "AssertionError: This wrapper only works with Dict observation spaces",
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true
+  }
+ },
+ "UnlockPickup__plain": {
+  "digest": "9eac1b190453cead",
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "UnlockPickup__plain_framestack3": {
+  "digest": "0bb30aedd5205d4b",
+  "env_id": "MiniGrid-UnlockPickup-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {
+   "frame_stack": 3
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Unlock__bpgym_strats": {
+  "digest": "5035cd531481863d",
+  "env_id": "MiniGrid-Unlock-v0",
+  "episodes": 6,
+  "factory": "bp",
+  "kwargs": {
+   "add_general_BT": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Unlock__custom": {
+  "digest": "7593cdf990592da7",
+  "env_id": "MiniGrid-Unlock-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Unlock__custom_bp_obs_only": {
+  "digest": "bdf574b4736ff227",
+  "env_id": "MiniGrid-Unlock-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "bp_obs_only": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Unlock__custom_bthreads": {
+  "digest": "6ea5099a012d2526",
+  "env_id": "MiniGrid-Unlock-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Unlock__custom_bthreads_strats": {
+  "digest": "a58ee1504b8d6fc2",
+  "env_id": "MiniGrid-Unlock-v0",
+  "episodes": 6,
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true,
+   "use_bthreads_state": true
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Unlock__custom_strats": {
+  "env_id": "MiniGrid-Unlock-v0",
+  "error": "AssertionError: This wrapper only works with Dict observation spaces",
+  "factory": "custom",
+  "kwargs": {
+   "add_general_BT": true,
+   "add_strategies": true
+  }
+ },
+ "Unlock__plain": {
+  "digest": "e1a45580019049f6",
+  "env_id": "MiniGrid-Unlock-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {},
+  "reward_sum": 0.0,
+  "steps": 306
+ },
+ "Unlock__plain_framestack3": {
+  "digest": "2bc0a92f94540010",
+  "env_id": "MiniGrid-Unlock-v0",
+  "episodes": 6,
+  "factory": "minigrid",
+  "kwargs": {
+   "frame_stack": 3
+  },
+  "reward_sum": 0.0,
+  "steps": 306
+ }
+}

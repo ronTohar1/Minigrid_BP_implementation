@@ -20,19 +20,13 @@ class DQNConfiguration(BaseConfiguration):
     """the discount factor gamma"""
     tau: float = 0.8
     """the target network update rate"""
-    target_network_frequency: int = 400
-    """the timesteps it takes to update the target network"""
     batch_size: int = 128
     """the batch size of sample from the reply memory"""
-    start_e: float = 1
-    """the starting epsilon for exploration"""
-    end_e: float = 0.05
-    """the ending epsilon for exploration"""
     exploration_fraction: float = 0.5
     """the fraction of `total-timesteps` it takes from start-e to go end-e"""
     learning_starts: int = 10000
     """timestep to start learning"""
-    train_frequency: int = 10
+    train_freq: int = 10
     """the frequency of training"""
 
 

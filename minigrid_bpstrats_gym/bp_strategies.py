@@ -6,7 +6,7 @@ from gymnasium import spaces, Env
 import numpy as np
 import math
 from itertools import combinations
-from minigrid_implementation.minigrid_events import ExternalEvent
+from minigrid_bpstrats_gym.bp_events import ExternalEvent
 from minigrid_bp_strategies.observation_inference import *
 
 class BThreadObservation():

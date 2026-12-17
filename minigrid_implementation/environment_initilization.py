@@ -9,11 +9,13 @@ from minigrid_bpstrats_gym.bp_gym import BPGymEnv
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_environments import *
 from minigrid_implementation.minigrid_bp_environments.bp_minigrid_base_env import BPObsAndBPStratsEnv
 from minigrid_implementation.utilities import BTHREADS_STATE_NAME, ENV_STATE_NAME
+from minigrid.wrappers import SymbolicObsWrapper
 
 " Regular minigrdi environments initialization functions"
 def create_minigrid_env(env_name, max_episode_steps=500, render_mode=None, partially_observable=False, frame_stack=None):
     env = gym.make(env_name, max_steps=max_episode_steps, render_mode=render_mode)
     
+    # env=SymbolicObsWrapper(env) # use symbolic observation wrapper
     if not partially_observable:
         env = FullyObsWrapper(env)
     env = ImgObsWrapper(env) # Dont use languag/mission description (only the image of the board)
@@ -30,6 +32,8 @@ def create_minigrid_bp_env(env_name, max_episode_steps=500, render_mode=None, ad
     
     env = gym.make(env_name, max_steps=max_episode_steps, render_mode=render_mode)
     
+    print("Creating minigrid environment with symbolic obs wrapper")
+
     env = FullyObsWrapper(env)
     env = ObjectsLocationWrapper(env)
     env = ImgObsWrapper(env) # Dont use languag/mission description (only the image of the board)
@@ -71,6 +75,7 @@ def create_minigrid_custome_bp_env(env_name,
     if add_strategies:
         env = BPObsAndBPStratsEnv(env, add_strategies=True, as_image=True, axis=2, generalBT=add_general_BT)
     elif bp_obs_only:
+        print("wrapping with bp obs only")
         env = BPObsWrapper(env)
 
     # env = ObjectsLocationWrapper(env)

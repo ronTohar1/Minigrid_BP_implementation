@@ -1,3 +1,4 @@
+from minigrid_bpstrats_gym.bppy_compat import super_step as bppy_super_step
 from bppy import *
 # from util import *
 
@@ -66,38 +67,5 @@ class BPwrapper():
 		self.bprog.run()
 
 	def super_step(self, event: BEvent):
-		# self.bprog.super_step(event)
-		self.bprog.enqueue_external_event(event)
-		event = self.bprog.next_event()
-		interrupted = False
-		while event is not None and not interrupted:
-			# if self.bprog.listener:
-				# interrupted = self.bprog.listener.event_selected(b_program=self.bprog, event=event)
+		bppy_super_step(self.bprog, event)
 
-			self.bprog.advance_bthreads(self.bprog.tickets,event)
-			event = self.bprog.next_event()
-
-
-	# def super_step(self, external_event):
-    #     """
-    #     Performs a super step in the BProgram.
-
-    #     A super step is a single step in the BProgram that includes an external event.
-    #     The method enqueues the external event, selects the next event, and advances the bthreads.
-
-    #     Parameters
-    #     ----------
-    #     external_event : :class:`BEvent <bppy.model.b_event.BEvent>`
-    #         The external event to be enqueued.
-    #     """
-    #     self.enqueue_external_event(external_event)
-    #     event = self.next_event()
-    #     interrupted = False
-    #     while event is not None and not interrupted:
-    #         if self.listener:
-    #             interrupted = self.listener.event_selected(b_program=self, event=event)
-
-    #         self.advance_bthreads(self.tickets,event)
-    #         event = self.next_event()
-
-    #     # self.run()

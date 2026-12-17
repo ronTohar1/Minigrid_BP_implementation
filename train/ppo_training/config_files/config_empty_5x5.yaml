@@ -1,0 +1,237 @@
+wandb_version: 1
+
+exp_name:
+  desc: null
+  value: PPO_try_custome_env5x5
+logdir:
+  desc: null
+  value: ./wandb_logs
+seed:
+  desc: null
+  value: 1
+save_model:
+  desc: null
+  value: false
+verbose:
+  desc: null
+  value: 1
+env_id:
+  desc: null
+  value: MiniGrid-Empty-5x5-v0
+total_timesteps:
+  desc: null
+  value: 100000
+num_envs:
+  desc: null
+  value: 6
+network_architecture:
+  desc: null
+  value: '[256,256]'
+feature_extractor_final_dim:
+  desc: null
+  value: 512
+policy:
+  desc: null
+  value: MlpPolicy
+use_bp:
+  desc: null
+  value: false
+learning_rate:
+  desc: null
+  value: 0.0001
+n_steps:
+  desc: null
+  value: 4096
+batch_size:
+  desc: null
+  value: 128
+gamma:
+  desc: null
+  value: 0.99
+gae_lambda:
+  desc: null
+  value: 0.98
+clip_range:
+  desc: null
+  value: 0.2
+ent_coef:
+  desc: null
+  value: 0.0
+vf_coef:
+  desc: null
+  value: 1.0
+max_grad_norm:
+  desc: null
+  value: 1.0
+target_kl:
+  desc: null
+  value: null
+n_epochs:
+  desc: null
+  value: 10
+use_sde:
+  desc: null
+  value: false
+sde_sample_freq:
+  desc: null
+  value: -1
+_wandb:
+  desc: null
+  value:
+    python_version: 3.11.9
+    cli_version: 0.16.6
+    framework: torch
+    is_jupyter_run: false
+    is_kaggle_kernel: false
+    start_time: 1737408049.0
+    t:
+      1:
+      - 1
+      - 55
+      2:
+      - 1
+      - 55
+      3:
+      - 1
+      - 2
+      - 16
+      - 22
+      - 23
+      - 35
+      4: 3.11.9
+      5: 0.16.6
+      8:
+      - 5
+      13: linux-x86_64
+algo:
+  desc: null
+  value: PPO
+policy_class:
+  desc: null
+  value: <class 'stable_baselines3.common.policies.ActorCriticPolicy'>
+device:
+  desc: null
+  value: cuda
+policy_kwargs:
+  desc: null
+  value: '{''features_extractor_class'': <class ''feature_extractors.minigrid_features_extractor.MinigridFeaturesExtractor''>,
+    ''features_extractor_kwargs'': {''features_dim'': 512}, ''net_arch'': [256, 256]}'
+num_timesteps:
+  desc: null
+  value: 0
+_total_timesteps:
+  desc: null
+  value: 3000000
+_num_timesteps_at_start:
+  desc: null
+  value: 0
+action_noise:
+  desc: null
+  value: None
+start_time:
+  desc: null
+  value: 1737408055978425778
+tensorboard_log:
+  desc: null
+  value: ./wandb_logs
+_last_obs:
+  desc: null
+  value: "[[[[ 2  2  2 ...  2  2  2]\n   [ 2  1  5 ...  1  1  2]\n   [ 2  1  1 ...\
+    \  1  1  2]\n   ...\n   [ 2  1  1 ...  1  1  2]\n   [ 2 10  1 ...  1  8  2]\n\
+    \   [ 2  2  2 ...  2  2  2]]\n\n  [[ 5  5  5 ...  5  5  5]\n   [ 5  0  4 ... \
+    \ 0  0  5]\n   [ 5  0  0 ...  0  0  5]\n   ...\n   [ 5  0  0 ...  0  0  5]\n \
+    \  [ 5  0  0 ...  0  1  5]\n   [ 5  5  5 ...  5  5  5]]\n\n  [[ 0  0  0 ...  0\
+    \  0  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   ...\n   [\
+    \ 0  0  0 ...  0  0  0]\n   [ 0  3  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]]]\n\
+    \n\n [[[ 2  2  2 ...  2  2  2]\n   [ 2  1  1 ...  2  1  2]\n   [ 2  1  1 ... \
+    \ 2  1  2]\n   ...\n   [ 2  1  1 ...  2  1  2]\n   [ 2  1  1 ...  2  8  2]\n \
+    \  [ 2  2  2 ...  2  2  2]]\n\n  [[ 5  5  5 ...  5  5  5]\n   [ 5  0  0 ...  5\
+    \  0  5]\n   [ 5  0  0 ...  5  0  5]\n   ...\n   [ 5  0  0 ...  5  0  5]\n   [\
+    \ 5  0  0 ...  5  1  5]\n   [ 5  5  5 ...  5  5  5]]\n\n  [[ 0  0  0 ...  0  0\
+    \  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   ...\n   [ 0\
+    \  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]]]\n\
+    \n\n [[[ 2  2  2 ...  2  2  2]\n   [ 2 10  1 ...  2  1  2]\n   [ 2  1  1 ... \
+    \ 2  1  2]\n   ...\n   [ 2  1  1 ...  4  1  2]\n   [ 2  1  1 ...  2  8  2]\n \
+    \  [ 2  2  2 ...  2  2  2]]\n\n  [[ 5  5  5 ...  5  5  5]\n   [ 5  0  0 ...  5\
+    \  0  5]\n   [ 5  0  0 ...  5  0  5]\n   ...\n   [ 5  0  0 ...  4  0  5]\n   [\
+    \ 5  0  0 ...  5  1  5]\n   [ 5  5  5 ...  5  5  5]]\n\n  [[ 0  0  0 ...  0  0\
+    \  0]\n   [ 0  3  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   ...\n   [ 0\
+    \  0  0 ...  2  0  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]]]\n\
+    \n\n [[[ 2  2  2 ...  2  2  2]\n   [ 2  1  1 ...  1  1  2]\n   [ 2  1 10 ... \
+    \ 1  1  2]\n   ...\n   [ 2  1  1 ...  1  1  2]\n   [ 2  1  1 ...  1  8  2]\n \
+    \  [ 2  2  2 ...  2  2  2]]\n\n  [[ 5  5  5 ...  5  5  5]\n   [ 5  0  0 ...  0\
+    \  0  5]\n   [ 5  0  0 ...  0  0  5]\n   ...\n   [ 5  0  0 ...  0  0  5]\n   [\
+    \ 5  0  0 ...  0  1  5]\n   [ 5  5  5 ...  5  5  5]]\n\n  [[ 0  0  0 ...  0  0\
+    \  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  1 ...  0  0  0]\n   ...\n   [ 0\
+    \  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]]]\n\
+    \n\n [[[ 2  2  2 ...  2  2  2]\n   [ 2  1  1 ...  1  1  2]\n   [ 2  1  1 ... \
+    \ 1  1  2]\n   ...\n   [ 2  1  1 ...  1  1  2]\n   [ 2  1  1 ...  1  8  2]\n \
+    \  [ 2  2  2 ...  2  2  2]]\n\n  [[ 5  5  5 ...  5  5  5]\n   [ 5  0  0 ...  0\
+    \  0  5]\n   [ 5  0  0 ...  0  0  5]\n   ...\n   [ 5  0  0 ...  0  0  5]\n   [\
+    \ 5  0  0 ...  0  1  5]\n   [ 5  5  5 ...  5  5  5]]\n\n  [[ 0  0  0 ...  0  0\
+    \  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   ...\n   [ 0\
+    \  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]]]\n\
+    \n\n [[[ 2  2  2 ...  2  2  2]\n   [ 2  1  1 ...  1  1  2]\n   [ 2  1  1 ... \
+    \ 1  1  2]\n   ...\n   [ 2  5  1 ...  1  1  2]\n   [ 2  1  1 ...  1  8  2]\n \
+    \  [ 2  2  2 ...  2  2  2]]\n\n  [[ 5  5  5 ...  5  5  5]\n   [ 5  0  0 ...  0\
+    \  0  5]\n   [ 5  0  0 ...  0  0  5]\n   ...\n   [ 5  4  0 ...  0  0  5]\n   [\
+    \ 5  0  0 ...  0  1  5]\n   [ 5  5  5 ...  5  5  5]]\n\n  [[ 0  0  0 ...  0  0\
+    \  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   ...\n   [ 0\
+    \  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]\n   [ 0  0  0 ...  0  0  0]]]]"
+_last_episode_starts:
+  desc: null
+  value: '[ True  True  True  True  True  True]'
+_last_original_obs:
+  desc: null
+  value: None
+_episode_num:
+  desc: null
+  value: 0
+_current_progress_remaining:
+  desc: null
+  value: 1.0
+_stats_window_size:
+  desc: null
+  value: 100
+ep_info_buffer:
+  desc: null
+  value: deque([], maxlen=100)
+ep_success_buffer:
+  desc: null
+  value: deque([], maxlen=100)
+_n_updates:
+  desc: null
+  value: 0
+_custom_logger:
+  desc: null
+  value: 'False'
+env:
+  desc: null
+  value: <stable_baselines3.common.vec_env.dummy_vec_env.DummyVecEnv object at 0x7f6aca13fc10>
+_vec_normalize_env:
+  desc: null
+  value: None
+observation_space:
+  desc: null
+  value: Box(0, 255, (3, 8, 8), uint8)
+action_space:
+  desc: null
+  value: Discrete(7)
+n_envs:
+  desc: null
+  value: 6
+clip_range_vf:
+  desc: null
+  value: None
+normalize_advantage:
+  desc: null
+  value: 'True'
+lr_schedule:
+  desc: null
+  value: <function constant_fn.<locals>.func at 0x7f6aca05a840>
+rollout_buffer:
+  desc: null
+  value: <stable_baselines3.common.buffers.RolloutBuffer object at 0x7f6aca151090>
+_logger:
+  desc: null
+  value: <stable_baselines3.common.logger.Logger object at 0x7f6aca060510>

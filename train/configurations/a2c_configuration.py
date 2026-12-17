@@ -29,4 +29,6 @@ class A2CConfiguration(BaseConfiguration):
     """Sample frequency for state-dependent exploration (-1 disables it)"""
     policy: str = "CnnPolicy"
     """A2C policy"""
+    normalize_advantage: bool = True
+    """Whether to normalize advantages"""
 

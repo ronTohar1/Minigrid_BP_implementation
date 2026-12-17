@@ -35,4 +35,3 @@ class PPOConfiguration(BaseConfiguration):
     """Sample frequency for state-dependent exploration (-1 disables it)."""
     rppo: bool = False
     """Whether to use recurrent PPO."""
-

@@ -464,7 +464,6 @@ class BPObsEnvToBPGymAdapter(BPGymEnv):
         self.env_bpm = LastObservationWrapper(env_bpm)
         super().__init__(MinigridObsWrapper(self.env_bpm), add_strategies=add_strategies, as_image=as_image, axis=axis,generalBT=generalBT)
         
- 
     
 class BPObsAndBPStratsEnv(gym.ObservationWrapper):
     def __init__(self, env_bpm: BPMinigridBaseEnv,add_strategies=False, as_image=False, axis=0, generalBT=True, **kwargs):
@@ -474,10 +473,35 @@ class BPObsAndBPStratsEnv(gym.ObservationWrapper):
             ENV_STATE_NAME: self.observation_space,
             BTHREADS_STATE_NAME: env_bpm.observation_space[BTHREADS_STATE_NAME]
         })
+ 
 
     def observation(self, observation):
         env_state_obs = observation
         bthreads_state_obs = self.env_bpm.last_obs[BTHREADS_STATE_NAME]
+        # print("the last obs is", bthreads_state_obs)
+        obs = {ENV_STATE_NAME: env_state_obs,
+                BTHREADS_STATE_NAME: bthreads_state_obs}
+        # print("the obs is", obs)
+        return obs
+    
+class BPObsAndBPStratsNoOriginalObsEnv(gym.ObservationWrapper):
+    def __init__(self, env_bpm: BPMinigridBaseEnv,add_strategies=False, as_image=False, axis=0, generalBT=True, **kwargs):
+        bp_env = BPObsAndBPStratsEnv(env_bpm, add_strategies=add_strategies, as_image=as_image, axis=axis,generalBT=generalBT)
+        super().__init__(bp_env)
+        env_obs_space = self.observation_space[ENV_STATE_NAME]
+        # env obs space is HxWxC, we want HxWx[3:C]
+        env_obs_space = gym.spaces.Box(low=0, high=255, shape=(env_obs_space.shape[0], env_obs_space.shape[1], env_obs_space.shape[2]-3), dtype=np.uint8)
+
+        self.observation_space = gym.spaces.Dict({
+            ENV_STATE_NAME: env_obs_space,
+            BTHREADS_STATE_NAME: self.observation_space[BTHREADS_STATE_NAME]
+        })
+ 
+
+    def observation(self, observation):
+        env_state_obs = observation
+        bthreads_state_obs = self.env_bpm.last_obs[BTHREADS_STATE_NAME]
+        env_state_obs = env_state_obs[:, :, 3:]  # Remove the first 3 channels from the observation
         # print("the last obs is", bthreads_state_obs)
         obs = {ENV_STATE_NAME: env_state_obs,
                 BTHREADS_STATE_NAME: bthreads_state_obs}

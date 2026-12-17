@@ -1,6 +1,7 @@
 from typing import Union
+from feature_extractors.minigrid_features_extractor import MinigridFeaturesExtractor
 from minigrid_implementation.environment_initilization import create_minigrid_bp_env, create_minigrid_env, create_minigrid_custome_bp_env
-from stable_baselines3 import PPO
+from stable_baselines3 import A2C, DQN, PPO, SAC
 from stable_baselines3.common.env_util import make_vec_env
 import tyro
 from train.configurations.dqn_configuration import DQNConfiguration
@@ -13,6 +14,10 @@ from wandb.integration.sb3 import WandbCallback
 from train.configurations import *
 from minigrid_implementation.bp_minigrid_feature_extractor import BPMinigridFeatureExtractor, BPObsOnlyFeatureExtractor
 
+from sb3_contrib import RecurrentPPO
+import json
+from stable_baselines3.common.callbacks import EvalCallback, CallbackList, BaseCallback
+import os
 
 def get_shape_str(obj):
     if isinstance(obj, dict):
@@ -29,6 +34,18 @@ def shape_to_str(obj):
         return str(obj.shape)
     else:
         return str(obj)
+
+class WandbSaveBestModelCallback(BaseCallback):
+    def __init__(self, save_path: str, verbose: int = 0):
+        super().__init__(verbose)
+        self.save_path = save_path
+
+    def _on_step(self) -> bool:
+        path = os.path.join(self.save_path, "best_model.zip")
+        if self.verbose > 0:
+            print(f"Uploading new best model to WandB: {path}")
+        wandb.save(path, base_path=self.save_path)
+        return True
 
 def train(agent, args: BaseConfiguration):
 
@@ -60,6 +77,8 @@ def train(agent, args: BaseConfiguration):
 
     config = asdict(args)
 
+    
+
 
     if args.use_only_bp_obs:
         policy_kwargs = dict(
@@ -84,8 +103,6 @@ def train(agent, args: BaseConfiguration):
         sync_tensorboard=True,  # auto-upload sb3's tensorboard metrics
         monitor_gym=False,  # auto-upload the videos of agents playing the game
     )
-
-    # For video recording of the agent
     # env = VecVideoRecorder(
     #     env,
     #     f"videos/{run.id}",
@@ -93,6 +110,7 @@ def train(agent, args: BaseConfiguration):
     #     video_length=200,
     # )
 
+    # print(env.reset().shape)
     obs, info = env.envs[0].reset()
     run.log({"first_image": wandb.Image(env.envs[0].render())})
     shape_dict_str = shape_to_str(get_shape_str(obs))
@@ -117,16 +135,29 @@ def train(agent, args: BaseConfiguration):
     
     print("Starting training of agent")
     # model_name = agent.get_parameters()
+    
+    save_path = f"models/{run.id}"
+    eval_env = make_vec_env(make_env(args), n_envs=1, seed=args.seed)
+    eval_callback = EvalCallback(
+        eval_env,
+        best_model_save_path=save_path,
+        log_path=save_path,
+        eval_freq=10000,
+        deterministic=True,
+        render=False,
+        callback_on_new_best=WandbSaveBestModelCallback(save_path, verbose=1)
+    )
+
     agent.learn(args.total_timesteps, 
                 log_interval=1, 
                 tb_log_name=f"dqn_{run.name}", 
                 progress_bar=True,
-                callback=WandbCallback(
+                callback=CallbackList([WandbCallback(
                         gradient_save_freq=100,
                         # model_save_path=f"models/{run.id}",
                         verbose=0,
                         log="all"
-                    ),
+                    ), eval_callback]),
                 )
     
     run.finish()
