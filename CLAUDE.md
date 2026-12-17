@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+See also [AGENTS.md](AGENTS.md) (how to communicate with the user).
+
 Research code: Behavioral Programming (bppy) b-threads + MiniGrid + Stable-Baselines3. The BP state of the
 environment is given to the agent as an extra observation ("BP-observation"), optionally with BP strategies.
 
